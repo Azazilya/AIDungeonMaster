@@ -33,9 +33,20 @@ public class WaveSpawner : MonoBehaviour
 {
     public static WaveSpawner Instance { get; private set; }
 
+    [Header("Proyeksi Wave 1 - 20 (ScriptableObject)")]
+    [Tooltip("Asset WaveProgression_1to20 untuk kurva balancing Wave 1 sampai 20.")]
+    [SerializeField] private WaveProgressionSO waveProgression;
+
     [Header("Referensi Spawning")]
-    [Tooltip("Prefab musuh default yang akan di-spawn.")]
+    [Tooltip("Prefab musuh default yang akan di-spawn jika list variasi kosong.")]
     [SerializeField] private GameObject enemyPrefab;
+
+    [Header("Variasi Musuh Regular (Mage, Rogue, Melee)")]
+    [Tooltip("Daftar variasi prefab musuh yang di-spawn saat wave biasa (misal: Enemy Mage, Enemy Rogue, Enemy Melee).")]
+    [SerializeField] private List<GameObject> regularEnemyPrefabs = new List<GameObject>();
+
+    [Tooltip("Daftar konfigurasi ScriptableObject untuk tipe musuh (EnemyData).")]
+    [SerializeField] private List<EnemyData> regularEnemyData = new List<EnemyData>();
 
     [Tooltip("Titik spawn gate (misal: EnemySpawn).")]
     [SerializeField] private Transform spawnPoint;
@@ -106,6 +117,12 @@ public class WaveSpawner : MonoBehaviour
     [Tooltip("Faktor pengali jika menggunakan mode Multiplier (misal: 1.1 atau 1.25).")]
     [SerializeField] private float multiplierPerWave = 1.1f;
 
+    [Header("Scaling Stat Musuh Per Wave")]
+    [Tooltip("Penambahan persentase HP musuh tiap wave (misal 0.12 = +12% per wave).")]
+    [SerializeField] private float hpScalePerWave = 0.12f;
+    [Tooltip("Penambahan persentase Damage musuh tiap wave (misal 0.05 = +5% per wave).")]
+    [SerializeField] private float dmgScalePerWave = 0.05f;
+
     [Header("Waktu & Interval")]
     [Tooltip("Jeda waktu antar musuh saat di-spawn dalam 1 wave (detik).")]
     [SerializeField] private float spawnInterval = 0.8f;
@@ -133,15 +150,31 @@ public class WaveSpawner : MonoBehaviour
     public int EnemiesRemaining => enemiesRemaining;
     public float CountdownTimer => countdownTimer;
     public WaveState CurrentState => currentState;
+    public bool BrokeHighscoreThisRun { get; private set; } = false;
+    public bool IsEndlessMode { get; private set; } = false;
+    private bool victoryShownThisRun = false;
+
+    public void EnterEndlessMode()
+    {
+        IsEndlessMode = true;
+        if (AutoWaveToggleUI.IsAutoWave && currentState == WaveState.WaitingForNextWave)
+        {
+            StartCoroutine(AutoNextWaveRoutine());
+        }
+    }
 
     /// <summary>
-    /// Menentukan tingkatan wave (Regular, Mini Boss setiap kelipatan 5, Boss setiap 25, World Boss setiap 50).
+    /// Menentukan tingkatan wave:
+    /// - Kelipatan 50: World Boss
+    /// - Kelipatan 20 (Wave 20, 40, ...): Boss Wave
+    /// - Kelipatan 5 (Wave 5, 10, 15, 25, ...): Mini Boss
+    /// - Lainnya: Regular Wave
     /// </summary>
     public static WaveTier GetWaveTier(int waveNumber)
     {
         if (waveNumber <= 0) return WaveTier.Regular;
         if (waveNumber % 50 == 0) return WaveTier.WorldBoss;
-        if (waveNumber % 25 == 0) return WaveTier.Boss;
+        if (waveNumber % 20 == 0) return WaveTier.Boss;
         if (waveNumber % 5 == 0) return WaveTier.MiniBoss;
         return WaveTier.Regular;
     }
@@ -184,6 +217,7 @@ public class WaveSpawner : MonoBehaviour
             nextWavePanel.SetActive(false);
         }
 
+        EnemyController.ResetDropPityCounter();
         currentState = WaveState.Idle;
     }
 
@@ -216,12 +250,20 @@ public class WaveSpawner : MonoBehaviour
 
     public void OnNextWaveButtonClicked()
     {
+        // 1. Blokir jika Panel UI Inventory sedang terbuka
+        if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen)
+        {
+            Debug.LogWarning("[WaveSpawner] Tombol NextWave tidak bisa ditekan saat UI Inventory sedang terbuka!");
+            return;
+        }
+
         if (currentState != WaveState.Idle && currentState != WaveState.WaitingForNextWave)
         {
             Debug.LogWarning("[WaveSpawner] Tombol NextWave ditekan tapi wave sedang berjalan!");
             return;
         }
 
+        AudioManager.Instance?.PlayButtonClickSFX();
         if (activeRoutine != null)
         {
             StopCoroutine(activeRoutine);
@@ -244,7 +286,10 @@ public class WaveSpawner : MonoBehaviour
             nextWavePanel.SetActive(true);
         }
 
-        countdownTimer = countdownDuration;
+        float effectiveCountdown = AutoWaveToggleUI.IsAutoWave
+            ? Mathf.Min(countdownDuration, 1.5f)
+            : Mathf.Min(countdownDuration, 3.0f);
+        countdownTimer = effectiveCountdown;
         int nextWaveNumber = currentWave + 1;
         WaveTier tier = GetWaveTier(nextWaveNumber);
 
@@ -281,6 +326,15 @@ public class WaveSpawner : MonoBehaviour
 
     public int CalculateEnemyCountForWave(int waveNumber)
     {
+        if (waveProgression != null)
+        {
+            WaveDefinition def = waveProgression.GetWaveDefinition(waveNumber);
+            if (def != null)
+            {
+                return Mathf.Max(1, def.totalEnemies);
+            }
+        }
+
         if (waveNumber <= 1) return initialEnemyCount;
 
         int count = initialEnemyCount;
@@ -299,6 +353,38 @@ public class WaveSpawner : MonoBehaviour
         return Mathf.Max(1, count);
     }
 
+    private float GetSpawnIntervalForWave(int waveNumber)
+    {
+        if (waveProgression != null)
+        {
+            WaveDefinition def = waveProgression.GetWaveDefinition(waveNumber);
+            if (def != null && def.spawnInterval > 0.1f)
+            {
+                return def.spawnInterval;
+            }
+        }
+        return Mathf.Max(0.45f, spawnInterval - (waveNumber - 1) * 0.05f);
+    }
+
+    private EnemyData FindEnemyDataByArchetype(EnemyArchetype archetype)
+    {
+        if (regularEnemyData != null)
+        {
+            foreach (var data in regularEnemyData)
+            {
+                if (data != null && data.Archetype == archetype)
+                {
+                    return data;
+                }
+            }
+            if (regularEnemyData.Count > 0)
+            {
+                return regularEnemyData[UnityEngine.Random.Range(0, regularEnemyData.Count)];
+            }
+        }
+        return null;
+    }
+
     public void StartNextWave()
     {
         currentWave++;
@@ -307,89 +393,270 @@ public class WaveSpawner : MonoBehaviour
         enemiesRemaining = totalEnemiesThisWave;
         currentState = WaveState.Spawning;
 
+        if (WaveHighscoreManager.TryRecordWave(currentWave))
+        {
+            BrokeHighscoreThisRun = true;
+        }
+
         WaveTier tier = GetWaveTier(currentWave);
         Debug.Log($"[WaveSpawner] === WAVE {currentWave} [{tier.ToString().ToUpper()}] DIMULAI! Total Musuh: {totalEnemiesThisWave} ===");
 
+        AudioManager.Instance?.PlayWaveStartHornSFX();
         OnWaveStarted?.Invoke(currentWave, totalEnemiesThisWave);
         OnEnemyCountChanged?.Invoke(enemiesRemaining, totalEnemiesThisWave);
 
         activeRoutine = StartCoroutine(SpawnWaveRoutine());
     }
 
-    private IEnumerator SpawnWaveRoutine()
+    /// <summary>
+    /// Menyusun urutan spawn musuh dinamis sehingga MiniBoss & Boss tidak lagi hanya muncul di musuh terakhir:
+    /// - Wave 5: 1x MiniBoss di tengah wave.
+    /// - Wave 10, 15, 25, 30, ... (MiniBoss lanjutan): 2x MiniBoss (satu di awal/tengah-awal, satu di tengah-akhir!).
+    /// - Wave 20 (Boss): 1x MiniBoss pengawal di awal + 1x Boss Utama di tengah (Wave 40+: 2x Boss!).
+    /// - Wave 50+ (WorldBoss): 1x Boss di awal + 1x WorldBoss di tengah!
+    /// - Wave Regular lanjutan genap (Wave 12, 14, 16, 18, ...): 1x MiniBoss kejutan di awal atau tengah wave!
+    /// </summary>
+    private List<WaveTier> BuildWaveSpawnPlan(int wave, WaveTier waveTier, int totalCount)
     {
-        WaveTier tier = GetWaveTier(currentWave);
-
-        if (tier == WaveTier.Regular)
+        int count = Mathf.Max(1, totalCount);
+        var plan = new List<WaveTier>(count);
+        for (int i = 0; i < count; i++)
         {
-            // Wave biasa: spawn seluruh musuh normal
-            while (spawnedSoFar < totalEnemiesThisWave)
+            plan.Add(WaveTier.Regular);
+        }
+
+        if (waveTier == WaveTier.MiniBoss)
+        {
+            if (wave >= 10 && count >= 4)
             {
-                SpawnSingleEnemy(WaveTier.Regular);
-                spawnedSoFar++;
-                yield return new WaitForSeconds(spawnInterval);
+                // 2x MiniBoss: satu di awal (0..25%), satu di tengah-akhir (55%..78%)
+                int firstIdx = UnityEngine.Random.Range(0, Mathf.Max(1, Mathf.RoundToInt(count * 0.25f) + 1));
+                int secondMin = Mathf.Clamp(Mathf.RoundToInt(count * 0.55f), firstIdx + 1, count - 1);
+                int secondMax = Mathf.Clamp(Mathf.RoundToInt(count * 0.78f), secondMin, count - 1);
+                int secondIdx = UnityEngine.Random.Range(secondMin, secondMax + 1);
+                plan[firstIdx] = WaveTier.MiniBoss;
+                plan[secondIdx] = WaveTier.MiniBoss;
+            }
+            else
+            {
+                // Wave 5: 1x MiniBoss muncul di tengah wave (35%..60%), bukan musuh terakhir!
+                int midMin = Mathf.Clamp(Mathf.RoundToInt(count * 0.35f), 0, count - 1);
+                int midMax = Mathf.Clamp(Mathf.RoundToInt(count * 0.60f), midMin, count - 1);
+                int midIdx = UnityEngine.Random.Range(midMin, midMax + 1);
+                plan[midIdx] = WaveTier.MiniBoss;
             }
         }
-        else
+        else if (waveTier == WaveTier.Boss)
         {
-            // Wave Boss (Mini Boss / Boss / World Boss):
-            // Spawn minion terlebih dahulu, kemudian ditutup dengan kemunculan sang BOSS!
-            int minionCount = Mathf.Max(1, totalEnemiesThisWave - 1);
-            while (spawnedSoFar < minionCount)
+            if (count >= 4)
             {
-                SpawnSingleEnemy(WaveTier.Regular);
-                spawnedSoFar++;
-                yield return new WaitForSeconds(spawnInterval);
+                // Awal/tengah-awal: MiniBoss (atau Boss #1 di Wave 40+), Tengah: Boss Utama!
+                int earlyIdx = UnityEngine.Random.Range(0, Mathf.Max(1, Mathf.RoundToInt(count * 0.22f) + 1));
+                int midMin = Mathf.Clamp(Mathf.RoundToInt(count * 0.48f), earlyIdx + 1, count - 1);
+                int midMax = Mathf.Clamp(Mathf.RoundToInt(count * 0.68f), midMin, count - 1);
+                int midIdx = UnityEngine.Random.Range(midMin, midMax + 1);
+                plan[earlyIdx] = (wave >= 40) ? WaveTier.Boss : WaveTier.MiniBoss;
+                plan[midIdx] = WaveTier.Boss;
+            }
+            else
+            {
+                plan[0] = WaveTier.Boss;
+            }
+        }
+        else if (waveTier == WaveTier.WorldBoss)
+        {
+            if (count >= 4)
+            {
+                int earlyIdx = UnityEngine.Random.Range(0, Mathf.Max(1, Mathf.RoundToInt(count * 0.20f) + 1));
+                int midIdx = Mathf.Clamp(Mathf.RoundToInt(count * 0.52f), earlyIdx + 1, count - 1);
+                plan[earlyIdx] = WaveTier.Boss;
+                plan[midIdx] = WaveTier.WorldBoss;
+            }
+            else
+            {
+                plan[0] = WaveTier.WorldBoss;
+            }
+        }
+        else if (wave >= 12 && wave % 2 == 0 && count >= 5)
+        {
+            // Wave lanjutan genap (12, 14, 16, 18, ...): sisipkan 1 MiniBoss kejutan di awal atau tengah!
+            int surpriseMax = Mathf.Clamp(Mathf.RoundToInt(count * 0.55f), 1, count - 2);
+            int surpriseIdx = UnityEngine.Random.Range(0, surpriseMax + 1);
+            plan[surpriseIdx] = WaveTier.MiniBoss;
+        }
+
+        return plan;
+    }
+
+    private IEnumerator SpawnWaveRoutine()
+    {
+        WaveDefinition def = waveProgression != null ? waveProgression.GetWaveDefinition(currentWave) : null;
+        WaveTier tier = def != null ? def.waveTier : GetWaveTier(currentWave);
+        float interval = GetSpawnIntervalForWave(currentWave);
+
+        List<WaveTier> spawnPlan = BuildWaveSpawnPlan(currentWave, tier, totalEnemiesThisWave);
+
+        for (int i = 0; i < spawnPlan.Count; i++)
+        {
+            WaveTier unitTier = spawnPlan[i];
+
+            if (unitTier != WaveTier.Regular)
+            {
+                string alert = unitTier == WaveTier.WorldBoss ? "☠ WORLD BOSS TURUN KE MEDAN PERANG!"
+                    : unitTier == WaveTier.Boss ? "☠ BOSS BESAR MENYERBU GERBANG!"
+                    : "⚠ MINI BOSS MUNCUL DI TENGAH PASUKAN!";
+                TutorialManager.ShowToast(alert, 2.4f);
+                AudioManager.Instance?.PlayBossHornSFX();
+                AudioManager.Instance?.PlayBossBGM();
             }
 
-            // Jeda dramatis sebelum Boss muncul
-            yield return new WaitForSeconds(spawnInterval * 1.5f);
-
-            // Spawn BOSS / MINI BOSS / WORLD BOSS
-            SpawnSingleEnemy(tier);
+            SpawnSingleEnemy(unitTier, def);
             spawnedSoFar++;
+
+            if (i < spawnPlan.Count - 1)
+            {
+                float wait = unitTier != WaveTier.Regular ? Mathf.Min(interval * 1.35f, 1.8f) : interval;
+                yield return new WaitForSeconds(wait);
+            }
         }
 
         currentState = WaveState.InProgress;
         activeRoutine = null;
     }
 
-    private void SpawnSingleEnemy(WaveTier tier = WaveTier.Regular)
+    private void SpawnSingleEnemy(WaveTier tier = WaveTier.Regular, WaveDefinition waveDef = null)
     {
         GameObject prefabToSpawn = enemyPrefab;
-        float hpMult = 1f;
-        float speedMult = 1f;
-        float dmgMult = 1f;
+        EnemyData selectedEnemyData = null;
+
+        // Ambil multiplier dari WaveProgressionSO (Wave 1-20), atau fallback scaling eksponensial di atas Wave 20
+        float waveHpMult;
+        float waveDmgMult;
+        float waveSpeedMult = 1f;
+
+        if (waveDef != null)
+        {
+            waveHpMult = waveDef.hpMultiplier;
+            waveDmgMult = waveDef.damageMultiplier;
+            waveSpeedMult = waveDef.speedMultiplier;
+        }
+        else
+        {
+            // Endless scaling sesudah Wave 20
+            waveHpMult = 1f + Mathf.Max(0, currentWave - 1) * hpScalePerWave;
+            if (currentWave > 20)
+            {
+                waveHpMult = 26f * Mathf.Pow(1.16f, currentWave - 20);
+            }
+            waveDmgMult = 1f + Mathf.Max(0, currentWave - 1) * dmgScalePerWave;
+            if (currentWave > 20)
+            {
+                waveDmgMult = 3.2f * Mathf.Pow(1.08f, currentWave - 20);
+            }
+        }
+
+        float hpMult = waveHpMult;
+        float speedMult = waveSpeedMult;
+        float dmgMult = waveDmgMult;
         float scaleMult = 1f;
         Color? tintColor = null;
+
+        // Jika wave regular, pilih arketipe musuh sesuai bobot proyeksi wave (Melee, Rogue, Mage)
+        if (tier == WaveTier.Regular)
+        {
+            if (waveDef != null && waveProgression != null && regularEnemyData != null && regularEnemyData.Count > 0)
+            {
+                EnemyArchetype rolled = waveProgression.RollArchetype(waveDef);
+                selectedEnemyData = FindEnemyDataByArchetype(rolled);
+                if (selectedEnemyData != null && selectedEnemyData.Prefab != null)
+                {
+                    prefabToSpawn = selectedEnemyData.Prefab;
+                }
+            }
+            else if (regularEnemyData != null && regularEnemyData.Count > 0)
+            {
+                int randomIndex = UnityEngine.Random.Range(0, regularEnemyData.Count);
+                selectedEnemyData = regularEnemyData[randomIndex];
+                if (selectedEnemyData != null && selectedEnemyData.Prefab != null)
+                {
+                    prefabToSpawn = selectedEnemyData.Prefab;
+                }
+            }
+            else if (regularEnemyPrefabs != null && regularEnemyPrefabs.Count > 0)
+            {
+                int randomIndex = UnityEngine.Random.Range(0, regularEnemyPrefabs.Count);
+                if (regularEnemyPrefabs[randomIndex] != null)
+                {
+                    prefabToSpawn = regularEnemyPrefabs[randomIndex];
+                }
+            }
+        }
+
+        bool isBoss = tier != WaveTier.Regular;
+        // Gunakan bossHealthOverride hanya untuk boss tier utama wave ini (bukan untuk MiniBoss kejutan di wave Boss)
+        bool useOverride = isBoss && waveDef != null && waveDef.bossHealthOverride > 0f && tier == waveDef.waveTier;
+        float bossHpOverride = useOverride ? waveDef.bossHealthOverride : 0f;
 
         switch (tier)
         {
             case WaveTier.MiniBoss:
-                prefabToSpawn = miniBossPrefab != null ? miniBossPrefab : enemyPrefab;
-                hpMult = miniBossHpMult;
-                speedMult = miniBossSpeedMult;
-                dmgMult = miniBossDmgMult;
-                scaleMult = miniBossScaleMult;
-                tintColor = miniBossColor;
+                if (miniBossPrefab != null)
+                {
+                    prefabToSpawn = miniBossPrefab;
+                    hpMult = bossHpOverride > 0f ? 1f : Mathf.Max(1f, waveHpMult * 0.65f);
+                    dmgMult = waveDmgMult;
+                    speedMult = 1f;
+                    scaleMult = 1f;
+                }
+                else
+                {
+                    prefabToSpawn = enemyPrefab;
+                    hpMult = miniBossHpMult * waveHpMult;
+                    speedMult = miniBossSpeedMult;
+                    dmgMult = miniBossDmgMult * waveDmgMult;
+                    scaleMult = miniBossScaleMult;
+                    tintColor = miniBossColor;
+                }
                 break;
 
             case WaveTier.Boss:
-                prefabToSpawn = bossPrefab != null ? bossPrefab : enemyPrefab;
-                hpMult = bossHpMult;
-                speedMult = bossSpeedMult;
-                dmgMult = bossDmgMult;
-                scaleMult = bossScaleMult;
-                tintColor = bossColor;
+                if (bossPrefab != null)
+                {
+                    prefabToSpawn = bossPrefab;
+                    hpMult = bossHpOverride > 0f ? 1f : Mathf.Max(1f, waveHpMult * 0.35f);
+                    dmgMult = waveDmgMult;
+                    speedMult = 1f;
+                    scaleMult = 1f;
+                }
+                else
+                {
+                    prefabToSpawn = enemyPrefab;
+                    hpMult = bossHpMult * waveHpMult;
+                    speedMult = bossSpeedMult;
+                    dmgMult = bossDmgMult * waveDmgMult;
+                    scaleMult = bossScaleMult;
+                    tintColor = bossColor;
+                }
                 break;
 
             case WaveTier.WorldBoss:
-                prefabToSpawn = worldBossPrefab != null ? worldBossPrefab : enemyPrefab;
-                hpMult = worldBossHpMult;
-                speedMult = worldBossSpeedMult;
-                dmgMult = worldBossDmgMult;
-                scaleMult = worldBossScaleMult;
-                tintColor = worldBossColor;
+                if (worldBossPrefab != null)
+                {
+                    prefabToSpawn = worldBossPrefab;
+                    hpMult = bossHpOverride > 0f ? 1f : Mathf.Max(1f, waveHpMult * 0.25f);
+                    dmgMult = waveDmgMult;
+                    speedMult = 1f;
+                    scaleMult = 1f;
+                }
+                else
+                {
+                    prefabToSpawn = enemyPrefab;
+                    hpMult = worldBossHpMult * waveHpMult;
+                    speedMult = worldBossSpeedMult;
+                    dmgMult = worldBossDmgMult * waveDmgMult;
+                    scaleMult = worldBossScaleMult;
+                    tintColor = worldBossColor;
+                }
                 break;
         }
 
@@ -399,16 +666,19 @@ public class WaveSpawner : MonoBehaviour
             return;
         }
 
-        Vector3 spawnPosition = spawnPoint != null ? spawnPoint.position : Vector3.zero;
+        Vector3 spawnPosition = spawnPoint != null ? spawnPoint.position : new Vector3(9.5f, -2.4f, 0f);
+        spawnPosition.z = 0f;
 
         if (randomizeYPosition)
         {
             float randomY = UnityEngine.Random.Range(-spawnYRange, spawnYRange);
-            spawnPosition.y += randomY;
+            spawnPosition.y = Mathf.Clamp(spawnPosition.y + randomY, -3.9f, -0.8f);
         }
 
         GameObject enemyObj = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity);
-        string typeSuffix = tier != WaveTier.Regular ? $"_{tier.ToString().ToUpper()}" : "";
+        string typeSuffix = isBoss
+            ? $"_{tier.ToString().ToUpper()}"
+            : (selectedEnemyData != null ? $"_{selectedEnemyData.Archetype}" : "");
         enemyObj.name = $"Enemy_W{currentWave}_{spawnedSoFar + 1}{typeSuffix}";
 
         try
@@ -429,8 +699,19 @@ public class WaveSpawner : MonoBehaviour
             boxCol.isTrigger = false;
         }
 
-        // Inisialisasi stat & visual (ukuran & warna khas boss jika memakai prefab default)
+        // Terapkan data dari ScriptableObject EnemyData jika ada
+        if (selectedEnemyData != null)
+        {
+            enemy.ApplyEnemyData(selectedEnemyData);
+        }
+
+        // Inisialisasi stat & visual
         enemy.Initialize(targetPoint, hpMult, speedMult, dmgMult, scaleMult, tintColor);
+
+        if (isBoss)
+        {
+            enemy.SetBossUnit(true, bossHpOverride);
+        }
 
         enemy.OnDeath += HandleEnemyDeath;
         activeEnemies.Add(enemy);
@@ -460,6 +741,11 @@ public class WaveSpawner : MonoBehaviour
         currentState = WaveState.WaitingForNextWave;
         Debug.Log($"[WaveSpawner] === WAVE {currentWave} CLEAR! ===");
 
+        AudioManager.Instance?.ReturnToWaveBGM();
+        if (currentWave != 20 || victoryShownThisRun)
+        {
+            AudioManager.Instance?.PlayWaveClearSFX();
+        }
         OnWaveCleared?.Invoke(currentWave);
 
         if (activeRoutine != null)
@@ -471,6 +757,40 @@ public class WaveSpawner : MonoBehaviour
         if (nextWaveButton != null)
         {
             nextWaveButton.gameObject.SetActive(true);
+        }
+
+        // VICTORY MODAL WAVE 20 + ENDLESS ASCENSION:
+        // Tampilkan panel Victory saat Boss Wave 20 dikalahkan (1x per run)
+        if (currentWave == 20 && !victoryShownThisRun)
+        {
+            victoryShownThisRun = true;
+            AutoWaveToggleUI.UnlockFeature();
+            AudioManager.Instance?.PlayVictorySFX();
+            VictoryPanelUI.ShowVictory(currentWave, BrokeHighscoreThisRun);
+            return;
+        }
+
+        // AUTO WAVE: Jika mode Auto Wave aktif, langsung picu wave berikutnya
+        if (AutoWaveToggleUI.IsAutoWave)
+        {
+            StartCoroutine(AutoNextWaveRoutine());
+        }
+    }
+
+    private IEnumerator AutoNextWaveRoutine()
+    {
+        yield return new WaitForSeconds(1.0f);
+
+        // Tunggu jika inventory / panel Victory sedang terbuka
+        while ((InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) || VictoryPanelUI.IsShowing)
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        if (AutoWaveToggleUI.IsAutoWave && currentState == WaveState.WaitingForNextWave)
+        {
+            Debug.Log("[WaveSpawner] Mode Auto Wave aktif -> Otomatis memulai countdown / next wave!");
+            OnNextWaveButtonClicked();
         }
     }
 

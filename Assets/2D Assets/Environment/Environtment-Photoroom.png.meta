@@ -1,0 +1,507 @@
+fileFormatVersion: 2
+guid: 5153c1aea32fc5440b19e5b9295f8aec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6526788701201019204
+    second: Environtment-Photoroom_0
+  - first:
+      213: -6132831104842704611
+    second: Environtment-Photoroom_1
+  - first:
+      213: -8878469839720161215
+    second: Environtment-Photoroom_2
+  - first:
+      213: 5404089767883852952
+    second: Environtment-Photoroom_3
+  - first:
+      213: -4800117386750419012
+    second: Environtment-Photoroom_4
+  - first:
+      213: 699897718423885843
+    second: Environtment-Photoroom_5
+  - first:
+      213: 6705069525429978676
+    second: Environtment-Photoroom_6
+  - first:
+      213: -7012541264988062281
+    second: Environtment-Photoroom_7
+  - first:
+      213: 7235335037711170123
+    second: Environtment-Photoroom_8
+  - first:
+      213: -1018607390413162772
+    second: Environtment-Photoroom_9
+  - first:
+      213: 7033670623347833531
+    second: Environtment-Photoroom_10
+  - first:
+      213: -1366833344023802235
+    second: Environtment-Photoroom_11
+  - first:
+      213: 4115179975003192362
+    second: Environtment-Photoroom_12
+  - first:
+      213: -2524021045554670278
+    second: Environtment-Photoroom_13
+  - first:
+      213: 4925687659160908439
+    second: Environtment-Photoroom_14
+  - first:
+      213: 1847516253027240971
+    second: Environtment-Photoroom_15
+  - first:
+      213: -8215723440059389516
+    second: Environtment-Photoroom_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Environtment-Photoroom_0
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 992
+        width: 156
+        height: 296
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 441be1b4ebfc39a50800000000000000
+      internalID: 6526788701201019204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_1
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 990
+        width: 159
+        height: 326
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1952607a9ec3eaa0800000000000000
+      internalID: -6132831104842704611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_2
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 1031
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140e57e88b659c480800000000000000
+      internalID: -8878469839720161215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_3
+      rect:
+        serializedVersion: 2
+        x: 491
+        y: 1001
+        width: 217
+        height: 174
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89c4a05030f2ffa40800000000000000
+      internalID: 5404089767883852952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_4
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 1008
+        width: 215
+        height: 190
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbf909a3bae826db0800000000000000
+      internalID: -4800117386750419012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_5
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 1006
+        width: 71
+        height: 275
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31813c5444986b900800000000000000
+      internalID: 699897718423885843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props2
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 988
+        width: 472
+        height: 267
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4360d8955313d0d50800000000000000
+      internalID: 6705069525429978676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForeGround2
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 737
+        width: 540
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4a36b1e1e2196460800000000000000
+      internalID: 7235335037711170123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForeGround
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 737
+        width: 998
+        height: 230
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce6f5d8a9fd2dd1f0800000000000000
+      internalID: -1018607390413162772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MidGround
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 404
+        width: 1167
+        height: 262
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2cbdd4526e0c1930800000000000000
+      internalID: 4115179975003192362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_13
+      rect:
+        serializedVersion: 2
+        x: 1218
+        y: 417
+        width: 303
+        height: 283
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a359a1e5b30e8fcd0800000000000000
+      internalID: -2524021045554670278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Environtment-Photoroom_14
+      rect:
+        serializedVersion: 2
+        x: 1558
+        y: 406
+        width: 215
+        height: 314
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 792bfce14de8b5440800000000000000
+      internalID: 4925687659160908439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Props1
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 399
+        width: 556
+        height: 281
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0c037a5e32b3a910800000000000000
+      internalID: 1847516253027240971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Background
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2400
+        height: 394
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b9e86e5f03ebfd80800000000000000
+      internalID: -8215723440059389516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c4aac187b4f77d34fa3af7df766a5268
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Background: -8215723440059389516
+      Environtment-Photoroom_0: 6526788701201019204
+      Environtment-Photoroom_1: -6132831104842704611
+      Environtment-Photoroom_10: 7033670623347833531
+      Environtment-Photoroom_11: -1366833344023802235
+      Environtment-Photoroom_13: -2524021045554670278
+      Environtment-Photoroom_14: 4925687659160908439
+      Environtment-Photoroom_17: -1304346890
+      Environtment-Photoroom_2: -8878469839720161215
+      Environtment-Photoroom_3: 5404089767883852952
+      Environtment-Photoroom_4: -4800117386750419012
+      Environtment-Photoroom_5: 699897718423885843
+      Environtment-Photoroom_7: -7012541264988062281
+      ForeGround: -1018607390413162772
+      ForeGround2: 7235335037711170123
+      MidGround: 4115179975003192362
+      Props1: 1847516253027240971
+      Props2: 6705069525429978676
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

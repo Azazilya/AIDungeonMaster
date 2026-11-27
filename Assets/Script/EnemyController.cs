@@ -2,6 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public enum EnemyState
 {
@@ -11,7 +15,7 @@ public enum EnemyState
 }
 
 [RequireComponent(typeof(Collider2D))]
-public class EnemyController : MonoBehaviour
+public class EnemyController : MonoBehaviour, IPointerClickHandler
 {
     // Registry statis seluruh musuh yang aktif di arena
     public static readonly List<EnemyController> AllEnemies = new List<EnemyController>();
@@ -42,9 +46,24 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private GameObject lootItemPrefab;
     [Tooltip("Peluang drop cadangan jika LootTable tidak diisi (0 = tidak pernah, 1 = selalu drop).")]
     [Range(0f, 1f)]
-    [SerializeField] private float fallbackDropChance = 0.75f;
+    [SerializeField] private float fallbackDropChance = 0.22f;
     [Tooltip("Daftar item cadangan yang bisa di-drop jika LootTable kosong.")]
     [SerializeField] private List<ItemData> fallbackDropList = new List<ItemData>();
+
+    [Header("Debug / Testing")]
+    [Tooltip("Jika false (default), klik musuh TIDAK lagi instant-kill agar combat murni taktis berbasis crafting.")]
+    [SerializeField] private bool allowDebugOneTapKill = false;
+
+    // Pity counter anti-RNG kering: jika 4 musuh mati tanpa drop, musuh ke-5 dijamin drop 1 item
+    private static int consecutiveNoDropKills = 0;
+    private const int PityDropThreshold = 4;
+    private bool isBossUnit = false;
+    private EnemyArchetype enemyArchetype = EnemyArchetype.Melee;
+    private GameObject focusReticleObj;
+    private float clickPulseTimer = 0f;
+    private Vector3 capturedBaseScale = Vector3.one;
+    private bool baseScaleCaptured = false;
+    private float lastClickProcessedTime = -1f;
 
     private float currentHealth;
     private EnemyState currentState = EnemyState.Walking;
@@ -53,29 +72,89 @@ public class EnemyController : MonoBehaviour
     private Color originalColor;
     private Collider2D col;
     private CastleHealth targetCastleHealth;
+    private EnemyHealthBar healthBar;
 
     // Titik henti diagonal di area Target biru
     private Vector3 destinationPoint;
     private bool destinationCalculated = false;
 
-    // Events untuk integrasi dengan WaveSpawner & UI
+    // Events untuk integrasi dengan WaveSpawner, UI, & EnemyAnimationController
     public event Action<EnemyController> OnDeath;
     public event Action<float, float> OnHealthChanged; // (currentHealth, maxHealth)
+    public event Action OnAttackExecuted;
 
     public EnemyState CurrentState => currentState;
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
+    public float MoveSpeed => moveSpeed;
+    public float AttackRange => attackRange;
+    public Transform GateTarget => target;
     public Vector3 DestinationPoint => destinationPoint;
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
+        }
         if (spriteRenderer != null)
         {
             originalColor = spriteRenderer.color;
+            UpdateDepthSortingOrder();
         }
 
+        DetectArchetypeFromName();
         col = GetComponent<Collider2D>();
+    }
+
+    private void DetectArchetypeFromName()
+    {
+        string n = gameObject.name.ToLowerInvariant();
+        if (n.Contains("rogue")) enemyArchetype = EnemyArchetype.Rogue;
+        else if (n.Contains("mage")) enemyArchetype = EnemyArchetype.Mage;
+        else enemyArchetype = EnemyArchetype.Melee;
+    }
+
+    /// <summary>
+    /// Menerapkan statistik dari ScriptableObject EnemyData (Mage, Rogue, Melee) ke musuh ini.
+    /// </summary>
+    public void ApplyEnemyData(EnemyData data)
+    {
+        if (data == null) return;
+
+        enemyArchetype = data.Archetype;
+        maxHealth = data.MaxHealth;
+        currentHealth = maxHealth;
+        moveSpeed = data.MoveSpeed;
+        attackDamage = data.AttackDamage;
+        attackInterval = data.AttackInterval;
+        attackRange = data.AttackRange;
+        fallbackDropChance = data.DropChance;
+
+        if (data.LootTable != null)
+        {
+            lootTable = data.LootTable;
+        }
+    }
+
+    private void UpdateDepthSortingOrder()
+    {
+        // Musuh selalu di depan Background (-1) & Gate (1), tetapi SELALU di BELAKANG Foreground FG (16-17), Loot (20), & Bullet (25)
+        int order = Mathf.Clamp(7 + Mathf.RoundToInt((-1.2f - transform.position.y) * 2f), 6, 14);
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.sortingOrder = order;
+        }
+        // Sinkronkan juga semua child SpriteRenderer (untuk rig animasi multi-part / VisualPivot)
+        var childRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+        for (int i = 0; i < childRenderers.Length; i++)
+        {
+            if (childRenderers[i] != null && childRenderers[i] != spriteRenderer)
+            {
+                childRenderers[i].sortingOrder = order;
+            }
+        }
     }
 
     private void OnEnable()
@@ -108,6 +187,20 @@ public class EnemyController : MonoBehaviour
 
         UpdateTargetHealthReference();
         CalculateTargetDestination();
+        EnsureHealthBar();
+    }
+
+    private void EnsureHealthBar()
+    {
+        if (healthBar == null)
+        {
+            healthBar = GetComponent<EnemyHealthBar>();
+            if (healthBar == null)
+            {
+                healthBar = gameObject.AddComponent<EnemyHealthBar>();
+            }
+            healthBar.Initialize(this, isBossUnit);
+        }
     }
 
     private void UpdateTargetHealthReference()
@@ -142,10 +235,12 @@ public class EnemyController : MonoBehaviour
         {
             transform.localScale *= scaleMultiplier;
         }
+        capturedBaseScale = transform.localScale;
+        baseScaleCaptured = true;
 
         if (tintColor.HasValue)
         {
-            if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
             if (spriteRenderer != null)
             {
                 originalColor = tintColor.Value;
@@ -153,8 +248,15 @@ public class EnemyController : MonoBehaviour
             }
         }
 
+        EnemyAnimationController animCtrl = GetComponent<EnemyAnimationController>();
+        if (animCtrl != null)
+        {
+            animCtrl.SetGateTarget(targetTransform);
+        }
+
         UpdateTargetHealthReference();
         CalculateTargetDestination();
+        EnsureHealthBar();
     }
 
     /// <summary>
@@ -216,8 +318,11 @@ public class EnemyController : MonoBehaviour
         if (distanceToDestination > 0.05f)
         {
             currentState = EnemyState.Walking;
-            // Bergerak secara diagonal ("nyerong") menuju titik target yang presisi di bar biru
-            transform.position = Vector3.MoveTowards(transform.position, destinationPoint, moveSpeed * Time.deltaTime);
+            // Bergerak secara diagonal ("nyerong") menuju titik target di depan gerbang
+            Vector3 nextPos = Vector3.MoveTowards(transform.position, destinationPoint, moveSpeed * Time.deltaTime);
+            nextPos.z = 0f;
+            transform.position = nextPos;
+            UpdateDepthSortingOrder();
         }
         else
         {
@@ -225,6 +330,56 @@ public class EnemyController : MonoBehaviour
             currentState = EnemyState.Attacking;
             HandleAttack();
         }
+
+        UpdateClickFeedbackVisuals();
+        CheckDirectPointerClickFallback();
+    }
+
+    private void UpdateClickFeedbackVisuals()
+    {
+        if (focusReticleObj != null && focusReticleObj.activeSelf)
+        {
+            focusReticleObj.transform.Rotate(0f, 0f, -65f * Time.unscaledDeltaTime);
+            float pulse = 1f + Mathf.Sin(Time.unscaledTime * 7f) * 0.08f;
+            focusReticleObj.transform.localScale = Vector3.one * (1.25f * pulse);
+        }
+
+        if (clickPulseTimer > 0f)
+        {
+            clickPulseTimer -= Time.unscaledDeltaTime;
+            if (!baseScaleCaptured)
+            {
+                capturedBaseScale = transform.localScale;
+                baseScaleCaptured = true;
+            }
+            float t = Mathf.Clamp01(clickPulseTimer / 0.14f);
+            transform.localScale = capturedBaseScale * (1f + Mathf.Sin(t * Mathf.PI) * 0.10f);
+            if (clickPulseTimer <= 0f)
+            {
+                transform.localScale = capturedBaseScale;
+            }
+        }
+    }
+
+    public void SetFocusReticleVisible(bool visible)
+    {
+        if (!visible)
+        {
+            if (focusReticleObj != null) focusReticleObj.SetActive(false);
+            return;
+        }
+
+        if (focusReticleObj == null)
+        {
+            focusReticleObj = new GameObject("TargetFocusReticle");
+            focusReticleObj.transform.SetParent(transform, false);
+            focusReticleObj.transform.localPosition = new Vector3(0f, 0f, -0.2f);
+            SpriteRenderer sr = focusReticleObj.AddComponent<SpriteRenderer>();
+            sr.sprite = ProjectileImpactVFX.GetTargetReticleSprite();
+            sr.color = isBossUnit ? new Color(1f, 0.78f, 0.18f, 0.92f) : new Color(0.96f, 0.18f, 0.22f, 0.90f);
+            sr.sortingOrder = 15;
+        }
+        focusReticleObj.SetActive(true);
     }
 
     private void HandleAttack()
@@ -245,7 +400,22 @@ public class EnemyController : MonoBehaviour
 
         if (targetCastleHealth != null)
         {
+            OnAttackExecuted?.Invoke();
             targetCastleHealth.TakeDamage(attackDamage);
+
+            // Micro Camera Shake + Gate Hit Red Vignette Flash (skala sesuai bobot kelas musuh!)
+            if (isBossUnit)
+            {
+                bool isHugeBoss = gameObject.name.Contains("WORLDBOSS") || (gameObject.name.Contains("_BOSS") && !gameObject.name.Contains("MINIBOSS"));
+                CombatVisualFeedback.TriggerCameraShake(isHugeBoss ? 0.34f : 0.21f, isHugeBoss ? 0.38f : 0.26f);
+                CombatVisualFeedback.TriggerGateHitFlash(isHugeBoss ? 0.60f : 0.46f);
+            }
+            else
+            {
+                CombatVisualFeedback.TriggerCameraShake(0.07f, 0.12f);
+                CombatVisualFeedback.TriggerGateHitFlash(0.32f);
+            }
+
             Debug.Log($"[Enemy] {gameObject.name} menyerang benteng! Damage: {attackDamage}");
         }
         else
@@ -254,13 +424,26 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount, bool isCrit = false)
     {
         if (currentState == EnemyState.Dead) return;
 
         currentHealth -= amount;
-        Debug.Log($"[Enemy] {gameObject.name} terkena hit! Damage: {amount} | Sisa HP: {currentHealth}/{maxHealth}");
+        Debug.Log($"[Enemy] {gameObject.name} terkena hit! Damage: {amount}{(isCrit ? " [CRIT!]" : "")} | Sisa HP: {currentHealth}/{maxHealth}");
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        EnsureHealthBar();
+        if (healthBar != null)
+        {
+            healthBar.RefreshHealth(currentHealth, maxHealth);
+        }
+
+        // Munculkan Floating Damage Number / Crit Pop-up
+        CombatVisualFeedback.SpawnDamageNumber(transform.position, amount, isCrit);
+        if (isCrit && isBossUnit)
+        {
+            CombatVisualFeedback.TriggerCameraShake(0.06f, 0.08f);
+        }
 
         StartCoroutine(FlashWhiteRoutine());
 
@@ -288,11 +471,18 @@ public class EnemyController : MonoBehaviour
         currentHealth = 0f;
 
         if (col != null) col.enabled = false;
+        SetFocusReticleVisible(false);
+        PlayerAttack.ClearLockedTargetIfMatches(this);
+
+        // Efek suara & debu bayangan saat musuh tumbang!
+        AudioManager.Instance?.PlayEnemyDeathSFX(isBossUnit, transform.position.x);
+        ProjectileImpactVFX.SpawnDeathPuff(transform.position, isBossUnit);
 
         // Jatuhkan loot di titik kematian musuh
         TrySpawnLootDrop();
 
-        // Beritahu WaveSpawner bahwa musuh ini telah dikalahkan
+        // Beritahu WaveSpawner & Boss HP Bar bahwa musuh ini telah dikalahkan
+        CombatVisualFeedback.UnregisterBoss(this);
         OnDeath?.Invoke(this);
 
         // Hapus dari list AllEnemies
@@ -302,49 +492,105 @@ public class EnemyController : MonoBehaviour
         Destroy(gameObject);
     }
 
+    public void SetBossUnit(bool boss, float healthOverride = 0f)
+    {
+        isBossUnit = boss;
+        if (healthOverride > 0f)
+        {
+            maxHealth = healthOverride;
+            currentHealth = maxHealth;
+        }
+
+        if (boss)
+        {
+            CombatVisualFeedback.RegisterBoss(this);
+        }
+
+        EnsureHealthBar();
+        if (healthBar != null)
+        {
+            healthBar.SetBossStyle(boss);
+            healthBar.RefreshHealth(currentHealth, maxHealth, instant: true);
+        }
+    }
+
+    public static void ResetDropPityCounter()
+    {
+        consecutiveNoDropKills = 0;
+    }
+
     private void TrySpawnLootDrop()
     {
         ItemData dropItem = null;
+        bool forceGuaranteedDrop = isBossUnit || consecutiveNoDropKills >= PityDropThreshold;
 
         if (lootTable != null)
         {
             dropItem = lootTable.RollDrop();
+            if (dropItem == null && forceGuaranteedDrop)
+            {
+                // Paksa drop dari daftar common/fallback jika pity tercapai atau musuh adalah Boss
+                for (int attempt = 0; attempt < 25 && dropItem == null; attempt++)
+                {
+                    dropItem = lootTable.RollDrop();
+                }
+            }
         }
-        else if (fallbackDropList != null && fallbackDropList.Count > 0)
+
+        if (dropItem == null && fallbackDropList != null && fallbackDropList.Count > 0)
         {
-            if (UnityEngine.Random.value <= fallbackDropChance)
+            if (forceGuaranteedDrop || UnityEngine.Random.value <= fallbackDropChance)
             {
                 dropItem = fallbackDropList[UnityEngine.Random.Range(0, fallbackDropList.Count)];
             }
         }
 
+        bool spawnedMaterial = false;
         if (dropItem != null)
         {
-            SpawnLootItemInWorld(dropItem);
+            consecutiveNoDropKills = 0;
+            SpawnLootItemInWorld(dropItem, Vector3.zero);
+            spawnedMaterial = true;
+        }
+        else
+        {
+            consecutiveNoDropKills++;
+        }
+
+        // Roll Health Potion secara independen (Heavy 1%, Minor 5%, Small 10%)
+        if (lootTable != null)
+        {
+            ItemData potionDrop = lootTable.RollPotionDrop();
+            if (potionDrop != null)
+            {
+                Vector3 offset = spawnedMaterial ? new Vector3(0.55f, 0.25f, 0f) : Vector3.zero;
+                SpawnLootItemInWorld(potionDrop, offset);
+            }
         }
     }
 
-    private void SpawnLootItemInWorld(ItemData item)
+    private void SpawnLootItemInWorld(ItemData item, Vector3 positionOffset)
     {
         GameObject lootObj = null;
+        Vector3 spawnPos = transform.position + positionOffset;
 
         // Cek pengaman ketat: jika lootItemPrefab berisi prefab Enemy, jangan dipakai!
         bool isInvalidPrefab = lootItemPrefab != null && (lootItemPrefab.GetComponent<EnemyController>() != null || lootItemPrefab.name.Contains("Enemy"));
 
         if (lootItemPrefab != null && !isInvalidPrefab)
         {
-            lootObj = Instantiate(lootItemPrefab, transform.position, Quaternion.identity);
+            lootObj = Instantiate(lootItemPrefab, spawnPos, Quaternion.identity);
         }
         else
         {
             // Dynamic fallback: buat objek loot murni
             lootObj = new GameObject($"Loot_{item.ItemName}", typeof(SpriteRenderer), typeof(CircleCollider2D), typeof(LootItem));
-            lootObj.transform.position = transform.position;
-            lootObj.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
+            lootObj.transform.position = spawnPos;
+            lootObj.transform.localScale = new Vector3(1.1f, 1.1f, 1f);
 
             CircleCollider2D circle = lootObj.GetComponent<CircleCollider2D>();
             circle.isTrigger = true;
-            circle.radius = 0.5f;
+            circle.radius = 0.8f;
         }
 
         LootItem loot = lootObj.GetComponent<LootItem>();
@@ -354,11 +600,13 @@ public class EnemyController : MonoBehaviour
         }
 
         loot.Initialize(item);
+        AudioManager.Instance?.PlayLootDropSFX(spawnPos.x);
         Debug.Log($"[EnemyController] {gameObject.name} menjatuhkan loot: {item.ItemName}!");
     }
 
     private void OnDestroy()
     {
+        CombatVisualFeedback.UnregisterBoss(this);
         AllEnemies.Remove(this);
 
         if (currentState != EnemyState.Dead)
@@ -367,11 +615,73 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // Fitur Debug: Klik musuh di Scene/Game View untuk langsung mengalahkannya saat testing
+    /// <summary>
+    /// Interaksi klik musuh (kompatibel New Input System + Legacy):
+    /// Mengunci musuh ini sebagai Target Prioritas serangan Dungeon Master + memainkan SFX khas kelas musuh
+    /// (Melee / Rogue / Mage / Boss) + efek visual target ripple!
+    /// </summary>
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+        HandleEnemyClicked();
+    }
+
     private void OnMouseDown()
     {
+        HandleEnemyClicked();
+    }
+
+    private void CheckDirectPointerClickFallback()
+    {
+        if (currentState == EnemyState.Dead || Time.timeScale <= 0.001f) return;
+
+        bool clickedThisFrame = false;
+        Vector2 screenPos = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            clickedThisFrame = true;
+            screenPos = Mouse.current.position.ReadValue();
+        }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetMouseButtonDown(0))
+        {
+            clickedThisFrame = true;
+            screenPos = Input.mousePosition;
+        }
+#endif
+        if (!clickedThisFrame) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+        if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) return;
+
+        Camera mainCam = Camera.main;
+        if (mainCam == null) return;
+        Vector2 mouseWorld = mainCam.ScreenToWorldPoint(screenPos);
+
+        // Prioritaskan klik LootItem jika ada loot di posisi kursor!
+        Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorld);
+        bool hitSelf = false;
+        foreach (var h in hits)
+        {
+            if (h == null) continue;
+            if (h.GetComponent<LootItem>() != null) return;
+            if (h == col) hitSelf = true;
+        }
+
+        if (hitSelf)
+        {
+            HandleEnemyClicked();
+        }
+    }
+
+    private void HandleEnemyClicked()
+    {
+        if (currentState == EnemyState.Dead) return;
+        if (Time.unscaledTime - lastClickProcessedTime < 0.06f) return;
+        lastClickProcessedTime = Time.unscaledTime;
+
         // 1. Abaikan klik jika kursor berada di atas elemen UI Canvas
-        if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             return;
         }
@@ -382,7 +692,49 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
-        TakeDamage(maxHealth);
+        // 3. Prioritaskan klik loot jika ada loot di titik klik kursor
+        Camera mainCam = Camera.main;
+        if (mainCam != null)
+        {
+            Vector2 screenPos = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+            if (Mouse.current != null)
+            {
+                screenPos = Mouse.current.position.ReadValue();
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            screenPos = Input.mousePosition;
+#endif
+            Vector2 mousePos = mainCam.ScreenToWorldPoint(screenPos);
+            Collider2D[] hits = Physics2D.OverlapPointAll(mousePos);
+            foreach (var hit in hits)
+            {
+                if (hit != null && hit.GetComponent<LootItem>() != null)
+                {
+                    return; // Pemain sedang mencoba mengklik loot!
+                }
+            }
+        }
+
+        // 4. Kunci target prioritas + SFX khas kelas musuh + visual ripple!
+        PlayerAttack.SetLockedTarget(this);
+        AudioManager.Instance?.PlayEnemyClickSFX(enemyArchetype, isBossUnit, transform.position.x);
+        Color rippleCol = isBossUnit
+            ? new Color(1f, 0.78f, 0.22f, 0.95f)
+            : (enemyArchetype == EnemyArchetype.Mage ? new Color(0.75f, 0.36f, 1f, 0.9f) : new Color(0.95f, 0.22f, 0.26f, 0.9f));
+        ProjectileImpactVFX.SpawnEnemyClickRipple(transform.position, rippleCol);
+
+        if (!baseScaleCaptured)
+        {
+            capturedBaseScale = transform.localScale;
+            baseScaleCaptured = true;
+        }
+        clickPulseTimer = 0.14f;
+
+        if (allowDebugOneTapKill)
+        {
+            TakeDamage(maxHealth);
+        }
     }
 
     private void OnDrawGizmosSelected()

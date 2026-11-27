@@ -31,16 +31,23 @@ public class WaveUI : MonoBehaviour
         if (WaveSpawner.Instance == null || waveStatusText == null) return;
 
         int wave = WaveSpawner.Instance.CurrentWave;
+        int bestWave = Mathf.Max(wave, WaveHighscoreManager.GetHighscoreWave());
+        string bestSuffix = bestWave > 0 ? $"  <color=#FBBF24>[Best: W{bestWave}]</color>" : "";
+        string endlessTag = WaveSpawner.Instance.IsEndlessMode ? " <color=#C084FC>[ENDLESS]</color>" : "";
         WaveTier tier = WaveSpawner.GetWaveTier(wave);
         string tierBadge = tier != WaveTier.Regular ? $" [{tier.ToString().ToUpper()}]" : "";
 
-        if (WaveSpawner.Instance.CurrentState == WaveState.WaitingForNextWave)
+        if (WaveSpawner.Instance.CurrentState == WaveState.Idle && wave == 0)
         {
-            waveStatusText.text = $"Wave {wave} Cleared! Click Next Wave when ready.";
+            waveStatusText.text = $"Wave 0 | Ready — Click Next Wave{bestSuffix}";
+        }
+        else if (WaveSpawner.Instance.CurrentState == WaveState.WaitingForNextWave)
+        {
+            waveStatusText.text = $"Wave {wave}{endlessTag} Cleared! Click Next Wave when ready.{bestSuffix}";
         }
         else
         {
-            waveStatusText.text = $"Wave {wave}{tierBadge} | Enemies: {WaveSpawner.Instance.EnemiesRemaining}/{WaveSpawner.Instance.TotalEnemiesThisWave}";
+            waveStatusText.text = $"Wave {wave}{endlessTag}{tierBadge} | Enemies: {WaveSpawner.Instance.EnemiesRemaining}/{WaveSpawner.Instance.TotalEnemiesThisWave}{bestSuffix}";
         }
     }
 

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 704588f959a19c6448dcd4c08fc7ceb6, type: 3}
+  m_Name: Item_TongkatJimat
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemID: Item_TongkatJimat
+  itemName: Tongkat Jimat
+  description: Gabungan Ranting + Kertas. Tongkat ritual berjimat yang meningkatkan kekuatan serangan & pertahanan.
+  tier: 2
+  category: 1
+  rarity: 1
+  icon: {fileID: 21300000, guid: c4000000000000000000000000000004, type: 3}
+  dummyColor: {r: 0.3, g: 0.8, b: 0.6, a: 1}
+  gridSize: {x: 1, y: 1}
+  worldDropSprite: {fileID: 21300000, guid: c4000000000000000000000000000004, type: 3}
+  attackPrefab: {fileID: 0}
+  baseDamage: 15
+  attackInterval: 0.95
+  attackRange: 18
+  bonusDefense: 4
+  bonusHealth: 45

@@ -2,9 +2,10 @@ using UnityEngine;
 
 public enum ItemCategory
 {
-    Material,   // Bahan baku (Kayu, Batu, Besi, Mana Crystal, dll)
-    Weapon,     // Senjata aktif (Balok Keras, Ketapel, Magic Wand, Flying Sword, dll)
-    Relic       // Item pasif / boss drops
+    Material,   // Bahan baku (Kayu, Batu, Besi, Kertas, Kristal, Tulang)
+    Weapon,     // Senjata aktif (Ketapel, Belati Besi, Ballista, dll)
+    Relic,      // Item pasif / boss drops
+    Consumable  // Item sekali pakai (Small / Minor / Heavy Health Potion)
 }
 
 public enum ItemRarity
@@ -12,6 +13,13 @@ public enum ItemRarity
     Common,
     Uncommon,
     Rare
+}
+
+public enum ItemTier
+{
+    Tier1 = 1,  // Bahan Dasar (Common Drop)
+    Tier2 = 2,  // Gabungan Tier 1 + Tier 1
+    Tier3 = 3   // Masterwork (Gabungan Tier 2 + Tier 2)
 }
 
 [CreateAssetMenu(fileName = "NewItemData", menuName = "Master's Stash/Data/Item Data")]
@@ -22,6 +30,7 @@ public class ItemData : ScriptableObject
     [SerializeField] private string itemName;
     [TextArea(2, 4)]
     [SerializeField] private string description;
+    [SerializeField] private ItemTier tier = ItemTier.Tier1;
     [SerializeField] private ItemCategory category = ItemCategory.Material;
     [SerializeField] private ItemRarity rarity = ItemRarity.Common;
     [SerializeField] private Sprite icon;
@@ -45,10 +54,21 @@ public class ItemData : ScriptableObject
     [SerializeField] private float attackInterval = 1.5f;
     [SerializeField] private float attackRange = 12f;
 
+    [Header("Bonus Stats Player")]
+    [Tooltip("Bonus pertahanan yang diberikan ke benteng/player saat item terpasang di Equipment.")]
+    [SerializeField] private float bonusDefense = 0f;
+    [Tooltip("Bonus HP maksimum yang ditambahkan saat item terpasang di Equipment.")]
+    [SerializeField] private float bonusHealth = 0f;
+
+    [Header("Consumable (Health Potion)")]
+    [Tooltip("Jumlah HP Benteng yang dipulihkan saat item Consumable digunakan (klik 2x di Inventory).")]
+    [SerializeField] private float healAmount = 0f;
+
     // Public Getters
     public string ItemID => itemID;
     public string ItemName => itemName;
     public string Description => description;
+    public ItemTier Tier => tier;
     public ItemCategory Category => category;
     public ItemRarity Rarity => rarity;
     public Sprite Icon => icon;
@@ -59,4 +79,8 @@ public class ItemData : ScriptableObject
     public float BaseDamage => baseDamage;
     public float AttackInterval => attackInterval;
     public float AttackRange => attackRange;
+    public float BonusDefense => bonusDefense;
+    public float BonusHealth => bonusHealth;
+    public float HealAmount => healAmount;
+    public bool IsConsumable => category == ItemCategory.Consumable || healAmount > 0f;
 }

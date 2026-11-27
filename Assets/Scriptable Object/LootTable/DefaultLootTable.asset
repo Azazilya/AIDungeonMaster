@@ -12,12 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b0db44d0b5301c41b127ddc7cbcfaec, type: 3}
   m_Name: DefaultLootTable
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
-  dropChance: 0.3
+  dropChance: 0.22
   commonWeight: 60
   uncommonWeight: 15
   rareWeight: 2
   commonDrops:
   - {fileID: 11400000, guid: 78139a8dc7ad0fb47ba6820c0aa64604, type: 2}
   - {fileID: 11400000, guid: 082da635f4b14a342948db44f95c82d4, type: 2}
+  - {fileID: 11400000, guid: a0000000000000000000000000000001, type: 2}
+  - {fileID: 11400000, guid: a0000000000000000000000000000002, type: 2}
+  - {fileID: 11400000, guid: a1000000000000000000000000000005, type: 2}
+  - {fileID: 11400000, guid: a1000000000000000000000000000006, type: 2}
   uncommonDrops: []
   rareDrops: []
+  potionDrops:
+  - potionItem: {fileID: 11400000, guid: a4000000000000000000000000000003, type: 2}
+    dropChance: 0.01
+  - potionItem: {fileID: 11400000, guid: a4000000000000000000000000000002, type: 2}
+    dropChance: 0.05
+  - potionItem: {fileID: 11400000, guid: a4000000000000000000000000000001, type: 2}
+    dropChance: 0.1

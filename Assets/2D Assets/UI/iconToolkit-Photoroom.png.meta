@@ -1,0 +1,656 @@
+fileFormatVersion: 2
+guid: 8fc27fde9359f8347aa1656838837754
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2231598746932064942
+    second: iconToolkit-Photoroom_0
+  - first:
+      213: -4435620544073842814
+    second: iconToolkit-Photoroom_1
+  - first:
+      213: -5262490401847628609
+    second: iconToolkit-Photoroom_2
+  - first:
+      213: -7216432593061608023
+    second: iconToolkit-Photoroom_3
+  - first:
+      213: 7401297816310793111
+    second: iconToolkit-Photoroom_4
+  - first:
+      213: -4941623210836599828
+    second: iconToolkit-Photoroom_5
+  - first:
+      213: -448286376956098179
+    second: iconToolkit-Photoroom_6
+  - first:
+      213: -969875032721102130
+    second: iconToolkit-Photoroom_7
+  - first:
+      213: -766635441771221381
+    second: iconToolkit-Photoroom_8
+  - first:
+      213: 8346016548628580956
+    second: iconToolkit-Photoroom_9
+  - first:
+      213: -6603950685319087032
+    second: iconToolkit-Photoroom_10
+  - first:
+      213: 2247647629198225472
+    second: iconToolkit-Photoroom_11
+  - first:
+      213: -1397284801144800097
+    second: iconToolkit-Photoroom_12
+  - first:
+      213: 5901942165122598360
+    second: iconToolkit-Photoroom_13
+  - first:
+      213: 3298127825943128096
+    second: iconToolkit-Photoroom_14
+  - first:
+      213: 3898334277680302897
+    second: iconToolkit-Photoroom_15
+  - first:
+      213: 7210954329437529388
+    second: iconToolkit-Photoroom_16
+  - first:
+      213: 1140162423030416968
+    second: iconToolkit-Photoroom_17
+  - first:
+      213: 9075709904797442467
+    second: iconToolkit-Photoroom_18
+  - first:
+      213: -1726776066735256317
+    second: iconToolkit-Photoroom_19
+  - first:
+      213: 2771264847312882052
+    second: iconToolkit-Photoroom_20
+  - first:
+      213: -4721058556718162578
+    second: iconToolkit-Photoroom_21
+  - first:
+      213: 5822607188943893283
+    second: iconToolkit-Photoroom_22
+  - first:
+      213: 6645457963546388273
+    second: iconToolkit-Photoroom_23
+  - first:
+      213: -4566047396363741378
+    second: iconToolkit-Photoroom_24
+  - first:
+      213: 4446215307772408203
+    second: iconToolkit-Photoroom_25
+  - first:
+      213: -2849187423155969428
+    second: iconToolkit-Photoroom_26
+  - first:
+      213: -6690257560124797465
+    second: iconToolkit-Photoroom_27
+  - first:
+      213: 7414226347801665374
+    second: iconToolkit-Photoroom_28
+  - first:
+      213: 3066596467131821351
+    second: iconToolkit-Photoroom_29
+  - first:
+      213: -3247229906039293629
+    second: iconToolkit-Photoroom_30
+  - first:
+      213: 4176897721704139592
+    second: iconToolkit-Photoroom_31
+  - first:
+      213: 7407803606002259789
+    second: iconToolkit-Photoroom_32
+  - first:
+      213: -6878768855276818668
+    second: iconToolkit-Photoroom_33
+  - first:
+      213: -5900934112510437880
+    second: iconToolkit-Photoroom_34
+  - first:
+      213: -9097072824272428300
+    second: iconToolkit-Photoroom_35
+  - first:
+      213: 1205459497132898616
+    second: iconToolkit-Photoroom_36
+  - first:
+      213: -1989609576958886657
+    second: iconToolkit-Photoroom_37
+  - first:
+      213: -5416811580403768655
+    second: iconToolkit-Photoroom_38
+  - first:
+      213: 2920607934955469461
+    second: iconToolkit-Photoroom_39
+  - first:
+      213: 227469363484843015
+    second: iconToolkit-Photoroom_40
+  - first:
+      213: 4877498393052735985
+    second: iconToolkit-Photoroom_41
+  - first:
+      213: -6816949801593562267
+    second: iconToolkit-Photoroom_42
+  - first:
+      213: 5256247653269819852
+    second: iconToolkit-Photoroom_43
+  - first:
+      213: -8970776208831392622
+    second: iconToolkit-Photoroom_44
+  - first:
+      213: -4291415479012148182
+    second: iconToolkit-Photoroom_45
+  - first:
+      213: -7756188499282325720
+    second: iconToolkit-Photoroom_46
+  - first:
+      213: 863684948552215874
+    second: iconToolkit-Photoroom_47
+  - first:
+      213: -8580428953513575923
+    second: iconToolkit-Photoroom_48
+  - first:
+      213: 7441700853688303142
+    second: iconToolkit-Photoroom_49
+  - first:
+      213: 4152094653275796584
+    second: iconToolkit-Photoroom_50
+  - first:
+      213: -6201347400724212145
+    second: iconToolkit-Photoroom_51
+  - first:
+      213: 8742859048141880460
+    second: iconToolkit-Photoroom_52
+  - first:
+      213: 2346179871300875475
+    second: iconToolkit-Photoroom_53
+  - first:
+      213: -8706248436280814829
+    second: iconToolkit-Photoroom_54
+  - first:
+      213: -145687057342243919
+    second: iconToolkit-Photoroom_55
+  - first:
+      213: -883422512368126348
+    second: iconToolkit-Photoroom_56
+  - first:
+      213: 8856673700141836458
+    second: iconToolkit-Photoroom_57
+  - first:
+      213: -6055940127598035332
+    second: iconToolkit-Photoroom_58
+  - first:
+      213: -8624575059392153402
+    second: iconToolkit-Photoroom_59
+  - first:
+      213: 731860727143322854
+    second: iconToolkit-Photoroom_60
+  - first:
+      213: -2528213076354047177
+    second: iconToolkit-Photoroom_61
+  - first:
+      213: -5786609951947489640
+    second: iconToolkit-Photoroom_62
+  - first:
+      213: -3246905726113293518
+    second: iconToolkit-Photoroom_63
+  - first:
+      213: 5566899829035037029
+    second: iconToolkit-Photoroom_64
+  - first:
+      213: -56656360671545381
+    second: iconToolkit-Photoroom_65
+  - first:
+      213: 8228004948662905287
+    second: iconToolkit-Photoroom_66
+  - first:
+      213: 9165529646378165405
+    second: iconToolkit-Photoroom_67
+  - first:
+      213: 6320308728368341640
+    second: iconToolkit-Photoroom_68
+  - first:
+      213: -858133882532058873
+    second: iconToolkit-Photoroom_69
+  - first:
+      213: -2225802545018362570
+    second: iconToolkit-Photoroom_70
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: IconExit
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 927
+        width: 384
+        height: 365
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea2b710ac3b38fe10800000000000000
+      internalID: 2231598746932064942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconSwipe
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 945
+        width: 337
+        height: 326
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28fbd08bd928172c0800000000000000
+      internalID: -4435620544073842814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconInventory
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 940
+        width: 327
+        height: 328
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbc28f38cd0e7f6b0800000000000000
+      internalID: -5262490401847628609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iconToolkit-Photoroom_22
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 496
+        width: 340
+        height: 341
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323f2ab836e0ec050800000000000000
+      internalID: 5822607188943893283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iconToolkit-Photoroom_30
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 502
+        width: 336
+        height: 313
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 349b082ea958fe2d0800000000000000
+      internalID: -3247229906039293629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconHP
+      rect:
+        serializedVersion: 2
+        x: 1624
+        y: 520
+        width: 344
+        height: 273
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d475f95a12ecdc660800000000000000
+      internalID: 7407803606002259789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconEnemy
+      rect:
+        serializedVersion: 2
+        x: 2005
+        y: 501
+        width: 338
+        height: 338
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41f6431eb24b980a0800000000000000
+      internalID: -6878768855276818668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconNextStage
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 63
+        width: 355
+        height: 355
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0ab85de3513ce880800000000000000
+      internalID: -8580428953513575923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconDoubleSpeed
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 148
+        width: 383
+        height: 202
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d47f00992e4f8020800000000000000
+      internalID: 2346179871300875475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconChest
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 72
+        width: 323
+        height: 334
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bb5ebaa46a6afdf0800000000000000
+      internalID: -145687057342243919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: IconSkip
+      rect:
+        serializedVersion: 2
+        x: 1241
+        y: 72
+        width: 327
+        height: 332
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 476f6b3d7e37db3f0800000000000000
+      internalID: -883422512368126348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 763c442a59d8f624a863ff5e1eebae6b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      IconChest: -145687057342243919
+      IconDoubleSpeed: 2346179871300875475
+      IconEnemy: -6878768855276818668
+      IconExit: 2231598746932064942
+      IconHP: 7407803606002259789
+      IconInventory: -5262490401847628609
+      IconNextStage: -8580428953513575923
+      IconSkip: -883422512368126348
+      IconSwipe: -4435620544073842814
+      iconToolkit-Photoroom_10: -6603950685319087032
+      iconToolkit-Photoroom_11: 2247647629198225472
+      iconToolkit-Photoroom_12: -1397284801144800097
+      iconToolkit-Photoroom_13: 5901942165122598360
+      iconToolkit-Photoroom_14: 3298127825943128096
+      iconToolkit-Photoroom_15: 3898334277680302897
+      iconToolkit-Photoroom_16: 7210954329437529388
+      iconToolkit-Photoroom_17: 1140162423030416968
+      iconToolkit-Photoroom_18: 9075709904797442467
+      iconToolkit-Photoroom_19: -1726776066735256317
+      iconToolkit-Photoroom_20: 2771264847312882052
+      iconToolkit-Photoroom_21: -4721058556718162578
+      iconToolkit-Photoroom_22: 5822607188943893283
+      iconToolkit-Photoroom_23: 6645457963546388273
+      iconToolkit-Photoroom_24: -4566047396363741378
+      iconToolkit-Photoroom_25: 4446215307772408203
+      iconToolkit-Photoroom_26: -2849187423155969428
+      iconToolkit-Photoroom_27: -6690257560124797465
+      iconToolkit-Photoroom_28: 7414226347801665374
+      iconToolkit-Photoroom_29: 3066596467131821351
+      iconToolkit-Photoroom_3: -7216432593061608023
+      iconToolkit-Photoroom_30: -3247229906039293629
+      iconToolkit-Photoroom_31: 4176897721704139592
+      iconToolkit-Photoroom_34: -5900934112510437880
+      iconToolkit-Photoroom_35: -9097072824272428300
+      iconToolkit-Photoroom_36: 1205459497132898616
+      iconToolkit-Photoroom_37: -1989609576958886657
+      iconToolkit-Photoroom_38: -5416811580403768655
+      iconToolkit-Photoroom_39: 2920607934955469461
+      iconToolkit-Photoroom_4: 7401297816310793111
+      iconToolkit-Photoroom_40: 227469363484843015
+      iconToolkit-Photoroom_41: 4877498393052735985
+      iconToolkit-Photoroom_42: -6816949801593562267
+      iconToolkit-Photoroom_43: 5256247653269819852
+      iconToolkit-Photoroom_44: -8970776208831392622
+      iconToolkit-Photoroom_45: -4291415479012148182
+      iconToolkit-Photoroom_46: -7756188499282325720
+      iconToolkit-Photoroom_47: 863684948552215874
+      iconToolkit-Photoroom_49: 7441700853688303142
+      iconToolkit-Photoroom_5: -4941623210836599828
+      iconToolkit-Photoroom_50: 4152094653275796584
+      iconToolkit-Photoroom_51: -6201347400724212145
+      iconToolkit-Photoroom_52: 8742859048141880460
+      iconToolkit-Photoroom_54: -8706248436280814829
+      iconToolkit-Photoroom_57: 8856673700141836458
+      iconToolkit-Photoroom_58: -6055940127598035332
+      iconToolkit-Photoroom_59: -8624575059392153402
+      iconToolkit-Photoroom_6: -448286376956098179
+      iconToolkit-Photoroom_60: 731860727143322854
+      iconToolkit-Photoroom_61: -2528213076354047177
+      iconToolkit-Photoroom_62: -5786609951947489640
+      iconToolkit-Photoroom_63: -3246905726113293518
+      iconToolkit-Photoroom_64: 5566899829035037029
+      iconToolkit-Photoroom_65: -56656360671545381
+      iconToolkit-Photoroom_66: 8228004948662905287
+      iconToolkit-Photoroom_67: 9165529646378165405
+      iconToolkit-Photoroom_68: 6320308728368341640
+      iconToolkit-Photoroom_69: -858133882532058873
+      iconToolkit-Photoroom_7: -969875032721102130
+      iconToolkit-Photoroom_70: -2225802545018362570
+      iconToolkit-Photoroom_8: -766635441771221381
+      iconToolkit-Photoroom_9: 8346016548628580956
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

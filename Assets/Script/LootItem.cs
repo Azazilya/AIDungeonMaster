@@ -1,29 +1,35 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 [RequireComponent(typeof(Collider2D))]
-public class LootItem : MonoBehaviour
+public class LootItem : MonoBehaviour, IPointerClickHandler
 {
     private static Sprite fallbackCircleSprite;
 
     [Header("Data Item")]
     [SerializeField] private ItemData itemData;
 
-    [Header("Despawn Timer (45-60 Detik)")]
+    [Header("Despawn Timer (10 Detik)")]
     [Tooltip("Waktu hidup minimum (detik).")]
-    [SerializeField] private float minLifetime = 45f;
+    [SerializeField] private float minLifetime = 10f;
     [Tooltip("Waktu hidup maksimum (detik).")]
-    [SerializeField] private float maxLifetime = 60f;
+    [SerializeField] private float maxLifetime = 10f;
 
     [Tooltip("Sisa waktu mulai memicu efek berkedip sebelum despawn (detik).")]
-    [SerializeField] private float blinkThreshold = 10f;
+    [SerializeField] private float blinkThreshold = 3f;
 
     private float totalLifetime;
     private float remainingLifetime;
     private SpriteRenderer spriteRenderer;
     private Color baseColor = Color.white;
     private bool isCollected = false;
+    private Collider2D col;
+    private Vector3 baseRestPosition;
+    private bool isResting = false;
 
     public ItemData CurrentItemData => itemData;
 
@@ -35,16 +41,35 @@ public class LootItem : MonoBehaviour
             spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
         }
 
-        // Pastikan collider adalah trigger
-        Collider2D col = GetComponent<Collider2D>();
-        if (col != null)
+        spriteRenderer.sortingOrder = 20;
+
+        col = GetComponent<Collider2D>();
+        if (col == null)
+        {
+            CircleCollider2D circle = gameObject.AddComponent<CircleCollider2D>();
+            circle.radius = 0.85f;
+            circle.isTrigger = true;
+            col = circle;
+        }
+        else
         {
             col.isTrigger = true;
+            if (col is CircleCollider2D circle)
+            {
+                circle.radius = Mathf.Max(circle.radius, 0.85f);
+            }
         }
     }
 
     private void Start()
     {
+        // Pastikan Camera memiliki Physics2DRaycaster agar EventSystem Input System bisa mendeteksi klik 2D
+        Camera mainCam = Camera.main;
+        if (mainCam != null && mainCam.GetComponent<Physics2DRaycaster>() == null)
+        {
+            mainCam.gameObject.AddComponent<Physics2DRaycaster>();
+        }
+
         totalLifetime = Random.Range(minLifetime, maxLifetime);
         remainingLifetime = totalLifetime;
 
@@ -66,6 +91,8 @@ public class LootItem : MonoBehaviour
     {
         if (itemData == null || spriteRenderer == null) return;
 
+        spriteRenderer.sortingOrder = 20;
+
         if (itemData.WorldDropSprite != null)
         {
             spriteRenderer.sprite = itemData.WorldDropSprite;
@@ -73,7 +100,6 @@ public class LootItem : MonoBehaviour
         }
         else
         {
-            // Buat sprite lingkaran fallback jika item belum memiliki asset gambar
             spriteRenderer.sprite = GetFallbackSprite();
             baseColor = itemData.DummyColor;
         }
@@ -124,12 +150,14 @@ public class LootItem : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = elapsed / duration;
-            float arc = Mathf.Sin(t * Mathf.PI) * 0.5f;
+            float arc = Mathf.Sin(t * Mathf.PI) * 0.6f;
             transform.position = Vector3.Lerp(startPos, targetPos, t) + Vector3.up * arc;
             yield return null;
         }
 
         transform.position = targetPos;
+        baseRestPosition = targetPos;
+        isResting = true;
     }
 
     private void Update()
@@ -138,6 +166,14 @@ public class LootItem : MonoBehaviour
 
         remainingLifetime -= Time.deltaTime;
 
+        // Efek mengapung / bobbing halus saat diam di tanah
+        if (isResting)
+        {
+            float bobOffset = Mathf.Sin(Time.time * 3f + GetInstanceID()) * 0.08f;
+            transform.position = baseRestPosition + Vector3.up * bobOffset;
+        }
+
+        // Efek peringatan blinking 10 detik sebelum despawn
         if (remainingLifetime <= blinkThreshold && spriteRenderer != null)
         {
             float blinkFrequency = Mathf.Lerp(18f, 3f, remainingLifetime / blinkThreshold);
@@ -150,27 +186,69 @@ public class LootItem : MonoBehaviour
         if (remainingLifetime <= 0f)
         {
             Despawn();
+            return;
+        }
+
+        // Deteksi klik mouse/touch kompatibel dengan New Input System (Unity 6) & Legacy
+        bool isClickDown = false;
+        Vector2 screenPos = Vector2.zero;
+
+#if ENABLE_INPUT_SYSTEM
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            isClickDown = true;
+            screenPos = Mouse.current.position.ReadValue();
+        }
+        else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            isClickDown = true;
+            screenPos = Touchscreen.current.primaryTouch.position.ReadValue();
+        }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetMouseButtonDown(0))
+        {
+            isClickDown = true;
+            screenPos = Input.mousePosition;
+        }
+#endif
+
+        if (isClickDown)
+        {
+            if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) return;
+
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                Vector2 mouseWorld = mainCam.ScreenToWorldPoint(screenPos);
+                if ((col != null && col.OverlapPoint(mouseWorld)) || Vector2.Distance(transform.position, mouseWorld) <= 0.85f)
+                {
+                    TryCollect();
+                }
+            }
         }
     }
 
     /// <summary>
-    /// Klik pemain pada loot di tanah untuk mengambilnya ke inventory.
+    /// Event klik dari EventSystem (kompatibel penuh dengan New Input System & Physics2DRaycaster)
+    /// </summary>
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        TryCollect();
+    }
+
+    /// <summary>
+    /// Fallback untuk legacy SendMouseEvents jika aktif
     /// </summary>
     private void OnMouseDown()
     {
-        // 1. Cek: Jika pointer mengklik UI Canvas, batalkan klik tembus ke dunia
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-        {
-            return;
-        }
+        TryCollect();
+    }
 
-        // 2. Cek: Jika PanelInventory sedang terbuka di layar, blokir klik loot di belakangnya
-        if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen)
-        {
-            return;
-        }
-
+    public void TryCollect()
+    {
         if (isCollected || itemData == null) return;
+
+        if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) return;
 
         if (InventoryGridManager.Instance != null)
         {
@@ -178,7 +256,8 @@ public class LootItem : MonoBehaviour
             if (added)
             {
                 isCollected = true;
-                Debug.Log($"[LootItem] Berhasil mengambil {itemData.ItemName} ke Inventory!");
+                AudioManager.Instance?.PlayLootSFX();
+                Debug.Log($"[LootItem] Berhasil mengambil {itemData.ItemName} ke Inventory Grid!");
                 Destroy(gameObject);
             }
             else

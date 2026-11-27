@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8000000000000000000000000000008, type: 3}
+  m_Name: WaveProgression_1to20
+  m_EditorClassIdentifier: Assembly-CSharp::WaveProgressionSO
+  waves:
+  - waveNumber: 1
+    waveTitle: Gate Scouts
+    waveTier: 0
+    totalEnemies: 4
+    spawnInterval: 2.2
+    hpMultiplier: 1
+    damageMultiplier: 1
+    speedMultiplier: 1
+    meleeWeight: 55
+    rogueWeight: 30
+    mageWeight: 15
+    bossHealthOverride: 0
+  - waveNumber: 2
+    waveTitle: Raider Vanguard
+    waveTier: 0
+    totalEnemies: 5
+    spawnInterval: 1.95
+    hpMultiplier: 1.3
+    damageMultiplier: 1.05
+    speedMultiplier: 1
+    meleeWeight: 45
+    rogueWeight: 35
+    mageWeight: 20
+    bossHealthOverride: 0
+  - waveNumber: 3
+    waveTitle: Arcane Arrival
+    waveTier: 0
+    totalEnemies: 6
+    spawnInterval: 1.8
+    hpMultiplier: 1.7
+    damageMultiplier: 1.1
+    speedMultiplier: 1
+    meleeWeight: 45
+    rogueWeight: 30
+    mageWeight: 25
+    bossHealthOverride: 0
+  - waveNumber: 4
+    waveTitle: Combined Skirmish
+    waveTier: 0
+    totalEnemies: 7
+    spawnInterval: 1.65
+    hpMultiplier: 2.2
+    damageMultiplier: 1.15
+    speedMultiplier: 1.02
+    meleeWeight: 40
+    rogueWeight: 35
+    mageWeight: 25
+    bossHealthOverride: 0
+  - waveNumber: 5
+    waveTitle: Mini Boss: Sentinel
+    waveTier: 1
+    totalEnemies: 6
+    spawnInterval: 1.5
+    hpMultiplier: 2.6
+    damageMultiplier: 1.25
+    speedMultiplier: 1.02
+    meleeWeight: 45
+    rogueWeight: 30
+    mageWeight: 25
+    bossHealthOverride: 65
+  - waveNumber: 6
+    waveTitle: Shadow Rush
+    waveTier: 0
+    totalEnemies: 8
+    spawnInterval: 1.4
+    hpMultiplier: 3.2
+    damageMultiplier: 1.3
+    speedMultiplier: 1.05
+    meleeWeight: 25
+    rogueWeight: 55
+    mageWeight: 20
+    bossHealthOverride: 0
+  - waveNumber: 7
+    waveTitle: Coven Siege
+    waveTier: 0
+    totalEnemies: 9
+    spawnInterval: 1.35
+    hpMultiplier: 3.8
+    damageMultiplier: 1.4
+    speedMultiplier: 1.05
+    meleeWeight: 30
+    rogueWeight: 20
+    mageWeight: 50
+    bossHealthOverride: 0
+  - waveNumber: 8
+    waveTitle: Iron Phalanx
+    waveTier: 0
+    totalEnemies: 10
+    spawnInterval: 1.25
+    hpMultiplier: 4.5
+    damageMultiplier: 1.45
+    speedMultiplier: 1.05
+    meleeWeight: 60
+    rogueWeight: 20
+    mageWeight: 20
+    bossHealthOverride: 0
+  - waveNumber: 9
+    waveTitle: Twilight Assault
+    waveTier: 0
+    totalEnemies: 11
+    spawnInterval: 1.18
+    hpMultiplier: 5.3
+    damageMultiplier: 1.55
+    speedMultiplier: 1.08
+    meleeWeight: 35
+    rogueWeight: 35
+    mageWeight: 30
+    bossHealthOverride: 0
+  - waveNumber: 10
+    waveTitle: Mini Boss: Warlord
+    waveTier: 1
+    totalEnemies: 9
+    spawnInterval: 1.1
+    hpMultiplier: 6
+    damageMultiplier: 1.7
+    speedMultiplier: 1.08
+    meleeWeight: 40
+    rogueWeight: 30
+    mageWeight: 30
+    bossHealthOverride: 200
+  - waveNumber: 11
+    waveTitle: Crimson March
+    waveTier: 0
+    totalEnemies: 12
+    spawnInterval: 1.05
+    hpMultiplier: 7.2
+    damageMultiplier: 1.8
+    speedMultiplier: 1.1
+    meleeWeight: 40
+    rogueWeight: 30
+    mageWeight: 30
+    bossHealthOverride: 0
+  - waveNumber: 12
+    waveTitle: Assassin Blitz
+    waveTier: 0
+    totalEnemies: 13
+    spawnInterval: 0.98
+    hpMultiplier: 8.5
+    damageMultiplier: 1.9
+    speedMultiplier: 1.12
+    meleeWeight: 20
+    rogueWeight: 60
+    mageWeight: 20
+    bossHealthOverride: 0
+  - waveNumber: 13
+    waveTitle: Dark Bombardment
+    waveTier: 0
+    totalEnemies: 14
+    spawnInterval: 0.95
+    hpMultiplier: 9.8
+    damageMultiplier: 2
+    speedMultiplier: 1.12
+    meleeWeight: 25
+    rogueWeight: 25
+    mageWeight: 50
+    bossHealthOverride: 0
+  - waveNumber: 14
+    waveTitle: Relentless Horde
+    waveTier: 0
+    totalEnemies: 15
+    spawnInterval: 0.9
+    hpMultiplier: 11.2
+    damageMultiplier: 2.15
+    speedMultiplier: 1.14
+    meleeWeight: 35
+    rogueWeight: 35
+    mageWeight: 30
+    bossHealthOverride: 0
+  - waveNumber: 15
+    waveTitle: Mini Boss: Dreadlord
+    waveTier: 1
+    totalEnemies: 11
+    spawnInterval: 0.85
+    hpMultiplier: 13
+    damageMultiplier: 2.3
+    speedMultiplier: 1.14
+    meleeWeight: 35
+    rogueWeight: 35
+    mageWeight: 30
+    bossHealthOverride: 480
+  - waveNumber: 16
+    waveTitle: Obsidian Legion
+    waveTier: 0
+    totalEnemies: 16
+    spawnInterval: 0.82
+    hpMultiplier: 15
+    damageMultiplier: 2.45
+    speedMultiplier: 1.16
+    meleeWeight: 50
+    rogueWeight: 25
+    mageWeight: 25
+    bossHealthOverride: 0
+  - waveNumber: 17
+    waveTitle: Nightmare Raiders
+    waveTier: 0
+    totalEnemies: 17
+    spawnInterval: 0.78
+    hpMultiplier: 17.5
+    damageMultiplier: 2.6
+    speedMultiplier: 1.18
+    meleeWeight: 20
+    rogueWeight: 55
+    mageWeight: 25
+    bossHealthOverride: 0
+  - waveNumber: 18
+    waveTitle: Archmage Conclave
+    waveTier: 0
+    totalEnemies: 18
+    spawnInterval: 0.75
+    hpMultiplier: 20
+    damageMultiplier: 2.75
+    speedMultiplier: 1.18
+    meleeWeight: 25
+    rogueWeight: 25
+    mageWeight: 50
+    bossHealthOverride: 0
+  - waveNumber: 19
+    waveTitle: Eve of Ruin
+    waveTier: 0
+    totalEnemies: 20
+    spawnInterval: 0.7
+    hpMultiplier: 23
+    damageMultiplier: 2.95
+    speedMultiplier: 1.2
+    meleeWeight: 34
+    rogueWeight: 33
+    mageWeight: 33
+    bossHealthOverride: 0
+  - waveNumber: 20
+    waveTitle: BOSS: Siege Overlord
+    waveTier: 2
+    totalEnemies: 13
+    spawnInterval: 0.7
+    hpMultiplier: 26
+    damageMultiplier: 3.2
+    speedMultiplier: 1.2
+    meleeWeight: 35
+    rogueWeight: 30
+    mageWeight: 35
+    bossHealthOverride: 1150

@@ -2,6 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[Serializable]
+public class PotionDropEntry
+{
+    public ItemData potionItem;
+    [Range(0f, 1f)]
+    public float dropChance = 0.10f;
+}
+
 [CreateAssetMenu(fileName = "NewLootTable", menuName = "Master's Stash/Data/Loot Table")]
 public class LootTable : ScriptableObject
 {
@@ -28,7 +36,41 @@ public class LootTable : ScriptableObject
     [Tooltip("Daftar item tier Rare.")]
     [SerializeField] private List<ItemData> rareDrops = new List<ItemData>();
 
+    [Header("Health Potion Drops (Small 10%, Minor 5%, Heavy 1%)")]
+    [Tooltip("Daftar Health Potion yang diundi secara terpisah saat musuh gugur. Urutkan dari yang paling langka (Heavy -> Minor -> Small).")]
+    [SerializeField] private List<PotionDropEntry> potionDrops = new List<PotionDropEntry>();
+
     public float DropChance => dropChance;
+    public IReadOnlyList<PotionDropEntry> PotionDrops => potionDrops;
+
+    /// <summary>
+    /// Mengundi drop Health Potion secara independen (Heavy 1%, Minor 5%, Small 10%).
+    /// Mengecek dari dropChance terkecil (paling langka) agar peluang Heavy & Minor tetap akurat.
+    /// </summary>
+    public ItemData RollPotionDrop()
+    {
+        if (potionDrops == null || potionDrops.Count == 0) return null;
+
+        // Salin dan urutkan dari peluang terkecil ke terbesar (1% -> 5% -> 10%)
+        var sorted = new List<PotionDropEntry>(potionDrops);
+        sorted.Sort((a, b) =>
+        {
+            float ca = a != null ? a.dropChance : 1f;
+            float cb = b != null ? b.dropChance : 1f;
+            return ca.CompareTo(cb);
+        });
+
+        foreach (var entry in sorted)
+        {
+            if (entry == null || entry.potionItem == null || entry.dropChance <= 0f) continue;
+            if (UnityEngine.Random.value <= entry.dropChance)
+            {
+                return entry.potionItem;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Mengundi apakah drop terjadi dan item apa yang dijatuhkan berdasarkan tier.
