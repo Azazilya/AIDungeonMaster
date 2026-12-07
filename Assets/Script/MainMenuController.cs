@@ -76,9 +76,14 @@ public class MainMenuController : MonoBehaviour
 
         if (exitButton != null)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Browser WebGL tidak mengizinkan Application.Quit() menutup tab, sembunyikan tombol Exit agar rapi
+            exitButton.gameObject.SetActive(false);
+#else
             exitButton.onClick.RemoveAllListeners();
             exitButton.onClick.AddListener(OnExitButtonClicked);
             AttachHoverHook(exitButton);
+#endif
         }
 
         // Default fokus awal pada tombol Start agar indikator langsung terlihat jelas

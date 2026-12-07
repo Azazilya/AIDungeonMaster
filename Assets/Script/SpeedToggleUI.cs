@@ -77,7 +77,8 @@ public class SpeedToggleUI : MonoBehaviour
 
     private void Update()
     {
-        // Jangan timpa Time.timeScale saat game sedang di-pause (layar DEFEATED atau VICTORY terbuka!)
+        // Jangan timpa Time.timeScale saat game sedang di-pause (layar PAUSE, DEFEATED, atau VICTORY terbuka!)
+        if (PauseMenuUI.IsPaused) return;
         if (CastleHealth.Instance != null && CastleHealth.Instance.IsDestroyed) return;
         if (VictoryPanelUI.IsShowing) return;
         if (Time.timeScale <= 0.001f) return;

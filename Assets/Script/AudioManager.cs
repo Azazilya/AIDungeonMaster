@@ -104,6 +104,9 @@ public class AudioManager : MonoBehaviour
 
     // Low-HP Heartbeat timer
     private float nextHeartbeatTime = 0f;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private bool webGlAudioUnlocked = false;
+#endif
 
     // Floating Audio Widget UI (terbangun per scene)
     private GameObject audioHudRoot;
@@ -230,6 +233,8 @@ public class AudioManager : MonoBehaviour
                 || n == "PrevButton" || n == "NextButton" || n == "PrevPageBtn" || n == "NextPageBtn"
                 || n == "ConfirmButton" || n == "CancelButton" || n == "OkButton"
                 || n == "RetryButton" || n == "MainMenuButton" || n == "EndlessButton" || n == "ClaimMenuButton"
+                || n == "PauseButton" || n == "GargoyleBreathButton"
+                || n == "PauseResumeBtn" || n == "PauseRestartBtn" || n == "PauseMenuBtn"
                 || n.StartsWith("Tab_T"))
             {
                 hook.suppressDefaultClick = true;
@@ -252,7 +257,38 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
+        UpdateWebGLAutoplayUnlock();
         UpdateLowHpHeartbeat();
+    }
+
+    private void UpdateWebGLAutoplayUnlock()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (webGlAudioUnlocked) return;
+
+        bool userInteracted = false;
+#if ENABLE_INPUT_SYSTEM
+        if ((UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
+            || (UnityEngine.InputSystem.Touchscreen.current != null && UnityEngine.InputSystem.Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            || (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.anyKey.wasPressedThisFrame))
+        {
+            userInteracted = true;
+        }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetMouseButtonDown(0) || Input.touchCount > 0 || Input.anyKeyDown)
+        {
+            userInteracted = true;
+        }
+#endif
+        if (userInteracted)
+        {
+            webGlAudioUnlocked = true;
+            if (activeBgmSource != null && activeBgmSource.clip != null && !activeBgmSource.isPlaying)
+            {
+                activeBgmSource.Play();
+            }
+        }
+#endif
     }
 
     private void UpdateLowHpHeartbeat()
@@ -693,6 +729,12 @@ public class AudioManager : MonoBehaviour
             ? sfxVictoryClip
             : GetOrCreateSynth("SFX_Victory", DungeonAudioSynth.CreateVictorySFX);
         PlayUISFX(clip, 0f, 0.95f);
+    }
+
+    public void PlayGargoyleBreathSFX()
+    {
+        AudioClip clip = GetOrCreateSynth("SFX_GargoyleBreath", DungeonAudioSynth.CreateGargoyleBreathSFX);
+        PlayPooledSFX(clip, 0.03f, 0.98f, -0.25f, "gargoyle_breath", 0.35f);
     }
 
     #endregion

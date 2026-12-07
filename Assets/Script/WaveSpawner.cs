@@ -335,6 +335,26 @@ public class WaveSpawner : MonoBehaviour
             }
         }
 
+        // === REBALANCE ENDLESS MODE (WAVE 21+ / 25+) ===
+        // Mencegah lonjakan tidak wajar (sebelumnya 13 -> 44 musuh di Wave 21+!).
+        // Kurva halus & adil untuk mobile/PC: Regular 18..30, MiniBoss 14..22 (W25 = 15 musuh), Boss 14..20!
+        if (waveNumber > 20)
+        {
+            int extra = waveNumber - 20;
+            WaveTier tier = GetWaveTier(waveNumber);
+            switch (tier)
+            {
+                case WaveTier.WorldBoss:
+                    return Mathf.Clamp(15 + (extra / 8), 15, 20);
+                case WaveTier.Boss:
+                    return Mathf.Clamp(14 + (extra / 6), 14, 20);
+                case WaveTier.MiniBoss:
+                    return Mathf.Clamp(14 + (extra / 4), 14, 22);
+                default:
+                    return Mathf.Clamp(18 + (extra / 2), 18, 30);
+            }
+        }
+
         if (waveNumber <= 1) return initialEnemyCount;
 
         int count = initialEnemyCount;
@@ -363,7 +383,15 @@ public class WaveSpawner : MonoBehaviour
                 return def.spawnInterval;
             }
         }
-        return Mathf.Max(0.45f, spawnInterval - (waveNumber - 1) * 0.05f);
+
+        // Endless Wave 21+: interval spawn terjaga nyaman antara 0.74s hingga batas aman 0.56s
+        if (waveNumber > 20)
+        {
+            int extra = waveNumber - 20;
+            return Mathf.Max(0.56f, 0.74f - extra * 0.012f);
+        }
+
+        return Mathf.Max(0.56f, spawnInterval - (waveNumber - 1) * 0.035f);
     }
 
     private EnemyData FindEnemyDataByArchetype(EnemyArchetype archetype)
@@ -477,12 +505,16 @@ public class WaveSpawner : MonoBehaviour
                 plan[0] = WaveTier.WorldBoss;
             }
         }
-        else if (wave >= 12 && wave % 2 == 0 && count >= 5)
+        else if (wave >= 12 && count >= 5)
         {
-            // Wave lanjutan genap (12, 14, 16, 18, ...): sisipkan 1 MiniBoss kejutan di awal atau tengah!
-            int surpriseMax = Mathf.Clamp(Mathf.RoundToInt(count * 0.55f), 1, count - 2);
-            int surpriseIdx = UnityEngine.Random.Range(0, surpriseMax + 1);
-            plan[surpriseIdx] = WaveTier.MiniBoss;
+            // Wave 12-18 genap: 1 MiniBoss kejutan; Endless Wave 21+: tiap kelipatan 3 wave agar tempo tetap nikmat!
+            bool shouldAddSurprise = (wave <= 20) ? (wave % 2 == 0) : ((wave - 20) % 3 == 0);
+            if (shouldAddSurprise)
+            {
+                int surpriseMax = Mathf.Clamp(Mathf.RoundToInt(count * 0.55f), 1, count - 2);
+                int surpriseIdx = UnityEngine.Random.Range(0, surpriseMax + 1);
+                plan[surpriseIdx] = WaveTier.MiniBoss;
+            }
         }
 
         return plan;
@@ -542,16 +574,20 @@ public class WaveSpawner : MonoBehaviour
         }
         else
         {
-            // Endless scaling sesudah Wave 20
-            waveHpMult = 1f + Mathf.Max(0, currentWave - 1) * hpScalePerWave;
+            // === REBALANCE ENDLESS SCALING (WAVE 21+) ===
+            // Kurva progresif halus (polinomial ringan, bukan eksponensial brutal 1.16^n) agar
+            // pemain dengan kombinasi Tier 2/3 + Gargoyle Breath bisa menikmati Endless hingga Wave 30-50+!
             if (currentWave > 20)
             {
-                waveHpMult = 26f * Mathf.Pow(1.16f, currentWave - 20);
+                int extra = currentWave - 20;
+                waveHpMult = 26f + extra * 2.2f + extra * extra * 0.08f;
+                waveDmgMult = 3.2f + extra * 0.14f;
+                waveSpeedMult = Mathf.Min(1.28f, 1.20f + extra * 0.008f);
             }
-            waveDmgMult = 1f + Mathf.Max(0, currentWave - 1) * dmgScalePerWave;
-            if (currentWave > 20)
+            else
             {
-                waveDmgMult = 3.2f * Mathf.Pow(1.08f, currentWave - 20);
+                waveHpMult = 1f + Mathf.Max(0, currentWave - 1) * hpScalePerWave;
+                waveDmgMult = 1f + Mathf.Max(0, currentWave - 1) * dmgScalePerWave;
             }
         }
 
@@ -593,9 +629,20 @@ public class WaveSpawner : MonoBehaviour
         }
 
         bool isBoss = tier != WaveTier.Regular;
-        // Gunakan bossHealthOverride hanya untuk boss tier utama wave ini (bukan untuk MiniBoss kejutan di wave Boss)
+        // Gunakan bossHealthOverride dari Wave 1-20, atau formula Boss Endless terkalibrasi untuk Wave 21+!
         bool useOverride = isBoss && waveDef != null && waveDef.bossHealthOverride > 0f && tier == waveDef.waveTier;
         float bossHpOverride = useOverride ? waveDef.bossHealthOverride : 0f;
+
+        if (isBoss && bossHpOverride <= 0f && currentWave > 20)
+        {
+            int extra = currentWave - 20;
+            bossHpOverride = tier switch
+            {
+                WaveTier.WorldBoss => Mathf.Round(2400f + extra * 180f + extra * extra * 5.0f),
+                WaveTier.Boss => Mathf.Round(1200f + extra * 120f + extra * extra * 3.5f),
+                _ => Mathf.Round(550f + extra * 65f + extra * extra * 2.2f)
+            };
+        }
 
         switch (tier)
         {
@@ -781,8 +828,8 @@ public class WaveSpawner : MonoBehaviour
     {
         yield return new WaitForSeconds(1.0f);
 
-        // Tunggu jika inventory / panel Victory sedang terbuka
-        while ((InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) || VictoryPanelUI.IsShowing)
+        // Tunggu jika inventory / panel Victory / Pause sedang terbuka
+        while ((InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) || VictoryPanelUI.IsShowing || PauseMenuUI.IsPaused)
         {
             yield return new WaitForSecondsRealtime(0.5f);
         }

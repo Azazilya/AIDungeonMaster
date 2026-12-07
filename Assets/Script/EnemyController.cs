@@ -65,6 +65,17 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
     private bool baseScaleCaptured = false;
     private float lastClickProcessedTime = -1f;
 
+    // Status Stun & Knockback (Gargoyle Breath Active Skill)
+    private float stunTimer = 0f;
+    private float knockbackTimer = 0f;
+    private float knockbackDuration = 0.25f;
+    private Vector3 knockbackStartPos;
+    private Vector3 knockbackEndPos;
+    private GameObject stunAuraObj;
+    private static readonly Color ColStunTint = new Color(0.86f, 0.52f, 1f, 1f);
+
+    public bool IsStunned => stunTimer > 0f;
+
     private float currentHealth;
     private EnemyState currentState = EnemyState.Walking;
     private float nextAttackTime = 0f;
@@ -312,6 +323,36 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
             CalculateTargetDestination();
         }
 
+        // Proses Knockback dorongan mundur (misal dari Gargoyle Breath)
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer -= Time.deltaTime;
+            float p = 1f - Mathf.Clamp01(knockbackTimer / Mathf.Max(0.01f, knockbackDuration));
+            float easeOut = 1f - (1f - p) * (1f - p);
+            Vector3 nextPos = Vector3.Lerp(knockbackStartPos, knockbackEndPos, easeOut);
+            nextPos.z = 0f;
+            transform.position = nextPos;
+            UpdateDepthSortingOrder();
+            UpdateStunVisuals();
+            UpdateClickFeedbackVisuals();
+            CheckDirectPointerClickFallback();
+            return;
+        }
+
+        // Proses Stun (musuh terhenti & tidak bisa menyerang gerbang)
+        if (stunTimer > 0f)
+        {
+            stunTimer -= Time.deltaTime;
+            UpdateStunVisuals();
+            if (stunTimer <= 0f)
+            {
+                ClearStunVisuals();
+            }
+            UpdateClickFeedbackVisuals();
+            CheckDirectPointerClickFallback();
+            return;
+        }
+
         // Hitung jarak ke titik tujuan (2D: X dan Y)
         float distanceToDestination = Vector2.Distance(transform.position, destinationPoint);
 
@@ -380,6 +421,71 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
             sr.sortingOrder = 15;
         }
         focusReticleObj.SetActive(true);
+    }
+
+    /// <summary>
+    /// Memberikan efek Stun, dorongan mundur (Knockback), dan damage api (dipakai oleh Active Skill Gargoyle Breath).
+    /// Boss memiliki resistensi bobot alami namun tetap terhenti & terdorong mundur dengan gagah!
+    /// </summary>
+    public void ApplyStunAndKnockback(float duration, float pushDistanceX, float flameDamage)
+    {
+        if (currentState == EnemyState.Dead) return;
+
+        float effStun = isBossUnit ? duration * 0.65f : duration;
+        float effPush = isBossUnit ? pushDistanceX * 0.45f : pushDistanceX;
+
+        stunTimer = Mathf.Max(stunTimer, effStun);
+        knockbackStartPos = transform.position;
+        float clampedTargetX = Mathf.Min(9.2f, transform.position.x + effPush);
+        knockbackEndPos = new Vector3(clampedTargetX, transform.position.y, 0f);
+        knockbackDuration = 0.26f;
+        knockbackTimer = knockbackDuration;
+
+        // Tunda serangan gerbang berikutnya sampai stun benar-benar berakhir
+        nextAttackTime = Mathf.Max(nextAttackTime, Time.time + effStun + 0.35f);
+
+        EnsureStunVisuals();
+
+        if (flameDamage > 0f)
+        {
+            TakeDamage(flameDamage, isCrit: false);
+        }
+    }
+
+    private void EnsureStunVisuals()
+    {
+        if (stunAuraObj == null)
+        {
+            stunAuraObj = new GameObject("GargoyleStunHalo");
+            stunAuraObj.transform.SetParent(transform, false);
+            stunAuraObj.transform.localPosition = new Vector3(0f, 0.95f, -0.25f);
+            SpriteRenderer sr = stunAuraObj.AddComponent<SpriteRenderer>();
+            sr.sprite = ProjectileImpactVFX.GetRingSprite();
+            sr.color = new Color(0.78f, 0.28f, 1f, 0.95f);
+            sr.sortingOrder = 26;
+        }
+        stunAuraObj.SetActive(true);
+    }
+
+    private void UpdateStunVisuals()
+    {
+        if (stunAuraObj != null && stunAuraObj.activeSelf)
+        {
+            stunAuraObj.transform.Rotate(0f, 0f, 180f * Time.deltaTime);
+            float pulse = 0.72f + Mathf.Sin(Time.time * 14f) * 0.16f;
+            stunAuraObj.transform.localScale = new Vector3(pulse, pulse * 0.48f, 1f);
+        }
+
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = Color.Lerp(originalColor, ColStunTint, 0.45f + 0.25f * Mathf.Sin(Time.time * 16f));
+        }
+    }
+
+    private void ClearStunVisuals()
+    {
+        if (stunAuraObj != null) stunAuraObj.SetActive(false);
+        if (spriteRenderer != null) spriteRenderer.color = originalColor;
     }
 
     private void HandleAttack()
@@ -616,19 +722,37 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
     }
 
     /// <summary>
-    /// Interaksi klik musuh (kompatibel New Input System + Legacy):
+    /// Interaksi klik/tap musuh (kompatibel penuh PC Mouse & Android Touchscreen — New Input System + Legacy):
     /// Mengunci musuh ini sebagai Target Prioritas serangan Dungeon Master + memainkan SFX khas kelas musuh
     /// (Melee / Rogue / Mage / Boss) + efek visual target ripple!
     /// </summary>
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
-        HandleEnemyClicked();
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left && eventData.pointerId < 0) return;
+        HandleEnemyClicked(eventData != null ? (Vector2?)eventData.position : null);
     }
 
     private void OnMouseDown()
     {
-        HandleEnemyClicked();
+        HandleEnemyClicked(null);
+    }
+
+    private static readonly List<RaycastResult> UiRaycastBuffer = new List<RaycastResult>();
+
+    private static bool IsScreenPointOverUI(Vector2 screenPos)
+    {
+        if (EventSystem.current == null) return false;
+        PointerEventData ped = new PointerEventData(EventSystem.current) { position = screenPos };
+        UiRaycastBuffer.Clear();
+        EventSystem.current.RaycastAll(ped, UiRaycastBuffer);
+        for (int i = 0; i < UiRaycastBuffer.Count; i++)
+        {
+            if (UiRaycastBuffer[i].module is UnityEngine.UI.GraphicRaycaster)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void CheckDirectPointerClickFallback()
@@ -636,6 +760,7 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
         if (currentState == EnemyState.Dead || Time.timeScale <= 0.001f) return;
 
         bool clickedThisFrame = false;
+        bool isTouchInput = false;
         Vector2 screenPos = Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -643,23 +768,53 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
             clickedThisFrame = true;
             screenPos = Mouse.current.position.ReadValue();
         }
+        else if (Touchscreen.current != null)
+        {
+            if (Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            {
+                clickedThisFrame = true;
+                isTouchInput = true;
+                screenPos = Touchscreen.current.primaryTouch.position.ReadValue();
+            }
+            else
+            {
+                var touches = Touchscreen.current.touches;
+                for (int i = 0; i < touches.Count; i++)
+                {
+                    if (touches[i].press.wasPressedThisFrame)
+                    {
+                        clickedThisFrame = true;
+                        isTouchInput = true;
+                        screenPos = touches[i].position.ReadValue();
+                        break;
+                    }
+                }
+            }
+        }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetMouseButtonDown(0))
+        if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
+        {
+            clickedThisFrame = true;
+            isTouchInput = true;
+            screenPos = Input.GetTouch(0).position;
+        }
+        else if (Input.GetMouseButtonDown(0))
         {
             clickedThisFrame = true;
             screenPos = Input.mousePosition;
         }
 #endif
         if (!clickedThisFrame) return;
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+        if (IsScreenPointOverUI(screenPos)) return;
         if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) return;
 
         Camera mainCam = Camera.main;
         if (mainCam == null) return;
-        Vector2 mouseWorld = mainCam.ScreenToWorldPoint(screenPos);
+        Vector2 pointerWorld = mainCam.ScreenToWorldPoint(screenPos);
 
-        // Prioritaskan klik LootItem jika ada loot di posisi kursor!
-        Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorld);
+        // Prioritaskan klik/tap LootItem jika ada loot di posisi sentuhan/kursor!
+        float checkRadius = isTouchInput ? 0.30f : 0.06f;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(pointerWorld, checkRadius);
         bool hitSelf = false;
         foreach (var h in hits)
         {
@@ -670,18 +825,56 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
 
         if (hitSelf)
         {
-            HandleEnemyClicked();
+            HandleEnemyClicked(screenPos);
         }
     }
 
-    private void HandleEnemyClicked()
+    private void HandleEnemyClicked(Vector2? explicitScreenPos = null)
     {
         if (currentState == EnemyState.Dead) return;
         if (Time.unscaledTime - lastClickProcessedTime < 0.06f) return;
         lastClickProcessedTime = Time.unscaledTime;
 
-        // 1. Abaikan klik jika kursor berada di atas elemen UI Canvas
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        Vector2 screenPos;
+        bool hasScreenPos = explicitScreenPos.HasValue;
+        if (hasScreenPos)
+        {
+            screenPos = explicitScreenPos.Value;
+        }
+        else
+        {
+            screenPos = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            {
+                screenPos = Touchscreen.current.primaryTouch.position.ReadValue();
+                hasScreenPos = true;
+            }
+            else if (Mouse.current != null)
+            {
+                screenPos = Mouse.current.position.ReadValue();
+                hasScreenPos = true;
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.touchCount > 0)
+            {
+                screenPos = Input.GetTouch(0).position;
+                hasScreenPos = true;
+            }
+            else
+            {
+                screenPos = Input.mousePosition;
+                hasScreenPos = true;
+            }
+#endif
+        }
+
+        // 1. Abaikan klik/tap jika berada di atas elemen UI Canvas
+        if (hasScreenPos && IsScreenPointOverUI(screenPos))
+        {
+            return;
+        }
+        if (!hasScreenPos && EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             return;
         }
@@ -692,26 +885,17 @@ public class EnemyController : MonoBehaviour, IPointerClickHandler
             return;
         }
 
-        // 3. Prioritaskan klik loot jika ada loot di titik klik kursor
+        // 3. Prioritaskan klik/tap loot jika ada loot di titik sentuhan/kursor
         Camera mainCam = Camera.main;
-        if (mainCam != null)
+        if (mainCam != null && hasScreenPos)
         {
-            Vector2 screenPos = Vector2.zero;
-#if ENABLE_INPUT_SYSTEM
-            if (Mouse.current != null)
-            {
-                screenPos = Mouse.current.position.ReadValue();
-            }
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            screenPos = Input.mousePosition;
-#endif
-            Vector2 mousePos = mainCam.ScreenToWorldPoint(screenPos);
-            Collider2D[] hits = Physics2D.OverlapPointAll(mousePos);
+            Vector2 pointerWorld = mainCam.ScreenToWorldPoint(screenPos);
+            Collider2D[] hits = Physics2D.OverlapCircleAll(pointerWorld, 0.25f);
             foreach (var hit in hits)
             {
                 if (hit != null && hit.GetComponent<LootItem>() != null)
                 {
-                    return; // Pemain sedang mencoba mengklik loot!
+                    return; // Pemain sedang mencoba mengklik/tap loot!
                 }
             }
         }

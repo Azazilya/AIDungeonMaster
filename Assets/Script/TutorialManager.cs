@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -77,11 +78,20 @@ public class TutorialManager : MonoBehaviour
     private static readonly Color ColHeaderBg = new Color(0.18f, 0.13f, 0.10f, 1f);
     private static readonly Color ColBtnOk = new Color(0.58f, 0.40f, 0.14f, 1f);
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoInitInMekanik()
+    private static bool sceneHookRegistered = false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneHook()
+    {
+        if (sceneHookRegistered) return;
+        sceneHookRegistered = true;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (FindFirstObjectByType<WaveSpawner>() == null) return; // Hanya aktif di scene gameplay Mekanik
-        if (FindFirstObjectByType<TutorialManager>() != null) return;
+        if (FindFirstObjectByType<TutorialManager>(FindObjectsInactive.Include) != null) return;
 
         GameObject uiMgr = GameObject.Find("#UIManager");
         if (uiMgr != null)

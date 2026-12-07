@@ -10,7 +10,11 @@ using UnityEngine;
 /// </summary>
 public static class DungeonAudioSynth
 {
+#if UNITY_WEBGL && !UNITY_EDITOR
+    private const int BgmSampleRate = 16000;
+#else
     private const int BgmSampleRate = 22050;
+#endif
     private const int SfxSampleRate = 44100;
 
     #region Musical Pitch & DSP Helpers
@@ -1603,6 +1607,55 @@ public static class DungeonAudioSynth
             d[i] = SoftClip(sum * 0.72f, 1.15f) * 0.85f;
         }
         return MakeMonoClip("SFX_Victory", d, sr);
+    }
+
+    /// <summary>
+    /// Raungan batu Gargoyle + semburan api ungu dahsyat (Active Skill Gargoyle Breath)!
+    /// </summary>
+    public static AudioClip CreateGargoyleBreathSFX()
+    {
+        int sr = SfxSampleRate;
+        float dur = 1.65f;
+        int n = (int)(sr * dur);
+        float[] d = new float[n];
+        uint rng = 7771u;
+        float lpFire = 0f;
+        float lpBass = 0f;
+
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)sr;
+            float p = t / dur;
+
+            // 1. Raungan Gargoyle awal (0.0 - 0.55s)
+            float roar = 0f;
+            if (t < 0.65f)
+            {
+                float rp = t / 0.65f;
+                float rFreq = Mathf.Lerp(118f, 62f, rp) * (1f + 0.04f * Mathf.Sin(2f * Mathf.PI * 24f * t));
+                float rEnv = Mathf.Min(1f, rp * 6f) * Mathf.Pow(1f - rp, 1.3f);
+                roar = (Mathf.Sin(2f * Mathf.PI * rFreq * t) * 0.6f
+                      + Mathf.Sin(2f * Mathf.PI * rFreq * 1.5f * t) * 0.35f
+                      + Mathf.Sin(2f * Mathf.PI * rFreq * 2.5f * t) * 0.20f) * rEnv;
+            }
+
+            // 2. Semburan api ungu deras (0.08 - 1.65s) dengan turbulensi bara
+            float fireEnv = t < 0.12f ? Mathf.SmoothStep(0f, 1f, t / 0.12f)
+                          : (t < 0.95f ? 1f : Mathf.Pow(1f - (t - 0.95f) / 0.70f, 1.4f));
+            float raw = NextNoise(ref rng);
+            float cutoffAlpha = Mathf.Lerp(0.28f, 0.12f, p);
+            lpFire += cutoffAlpha * (raw - lpFire);
+            lpBass += 0.05f * (raw - lpBass);
+            float flutter = 0.78f + 0.22f * Mathf.Sin(2f * Mathf.PI * 19f * t);
+            float crackle = Mathf.Abs(raw) > 0.92f ? raw * 0.45f : 0f;
+            float fire = (lpFire * 1.35f + lpBass * 1.5f + crackle) * flutter * fireEnv;
+
+            // 3. Resonansi sihir ungu (D3 + A3 arcane hum)
+            float arcane = (Mathf.Sin(2f * Mathf.PI * 293.66f * t) * 0.14f + Mathf.Sin(2f * Mathf.PI * 440f * t) * 0.10f) * fireEnv * Mathf.Exp(-t * 1.5f);
+
+            d[i] = SoftClip((roar * 0.95f + fire * 0.85f + arcane) * 1.15f) * 0.88f;
+        }
+        return MakeMonoClip("SFX_GargoyleBreath", d, sr);
     }
 
     private static AudioClip MakeMonoClip(string clipName, float[] samples, int sampleRate)

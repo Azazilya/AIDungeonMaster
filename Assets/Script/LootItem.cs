@@ -215,17 +215,36 @@ public class LootItem : MonoBehaviour, IPointerClickHandler
         if (isClickDown)
         {
             if (InventoryGridManager.Instance != null && InventoryGridManager.Instance.IsInventoryOpen) return;
+            if (IsScreenPointOverUI(screenPos)) return;
 
             Camera mainCam = Camera.main;
             if (mainCam != null)
             {
                 Vector2 mouseWorld = mainCam.ScreenToWorldPoint(screenPos);
-                if ((col != null && col.OverlapPoint(mouseWorld)) || Vector2.Distance(transform.position, mouseWorld) <= 0.85f)
+                if ((col != null && col.OverlapPoint(mouseWorld)) || Vector2.Distance(transform.position, mouseWorld) <= 0.95f)
                 {
                     TryCollect();
                 }
             }
         }
+    }
+
+    private static readonly System.Collections.Generic.List<RaycastResult> UiRaycastBuffer = new System.Collections.Generic.List<RaycastResult>();
+
+    private static bool IsScreenPointOverUI(Vector2 screenPos)
+    {
+        if (EventSystem.current == null) return false;
+        PointerEventData ped = new PointerEventData(EventSystem.current) { position = screenPos };
+        UiRaycastBuffer.Clear();
+        EventSystem.current.RaycastAll(ped, UiRaycastBuffer);
+        for (int i = 0; i < UiRaycastBuffer.Count; i++)
+        {
+            if (UiRaycastBuffer[i].module is UnityEngine.UI.GraphicRaycaster)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>

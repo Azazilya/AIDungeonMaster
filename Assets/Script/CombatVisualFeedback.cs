@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -57,12 +58,21 @@ public class CombatVisualFeedback : MonoBehaviour
     private static readonly Color ColArcanePurple = new Color(0.75f, 0.36f, 1f, 1f);
     private static readonly Color ColArcaneCyan = new Color(0.35f, 0.86f, 1f, 1f);
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoInitInMekanik()
+    private static bool sceneHookRegistered = false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneHook()
+    {
+        if (sceneHookRegistered) return;
+        sceneHookRegistered = true;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         ActiveBosses.Clear();
         if (FindFirstObjectByType<WaveSpawner>() == null) return;
-        if (FindFirstObjectByType<CombatVisualFeedback>() != null) return;
+        if (FindFirstObjectByType<CombatVisualFeedback>(FindObjectsInactive.Include) != null) return;
 
         GameObject uiMgr = GameObject.Find("#UIManager");
         if (uiMgr != null) uiMgr.AddComponent<CombatVisualFeedback>();
